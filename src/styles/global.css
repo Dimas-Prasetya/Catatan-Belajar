@@ -28,7 +28,7 @@ pre code { border: 0; padding: 0; background: none; }
 .band { padding: clamp(28px, 4vw, 56px) max(5vw, 16px); }
 .band.alt { background: var(--bg2); }
 .wrap { max-width: 1100px; margin: 0 auto; }
-.wrap.narrow { max-width: 760px; margin: 0; }
+.wrap.narrow > * { max-width: 760px; }
 .eyebrow, .crumb { font: 600 14px var(--mono); color: var(--mute); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0; max-width: none; }
 .crumb a { color: var(--mute); text-decoration: none; }
 .crumb a:hover { color: var(--accent); }
@@ -49,4 +49,4 @@ pre code { border: 0; padding: 0; background: none; }
 .cb { display: inline-flex; align-items: center; gap: 6px; font: 600 13px var(--mono); color: var(--mute); cursor: pointer; }
 .cb input { width: 18px; height: 18px; accent-color: var(--c-green); cursor: pointer; }
 .done-btn { font: 600 13px var(--mono); padding: 4px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; white-space: nowrap; }
-.done-btn[aria-pressed='true'] { border-color: var(--c-green); color: var(--c-green); background: color-mix(in srgb, var(--c-green) 12%, transparent); }
+.done-btn[data-done='true'] { border-color: var(--c-green); color: var(--c-green); background: color-mix(in srgb, var(--c-green) 12%, transparent); }

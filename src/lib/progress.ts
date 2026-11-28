@@ -66,12 +66,22 @@ export function progress(ids: string[], done: Set<string>): { selesai: number; t
   return { selesai, total, persen: total === 0 ? 0 : Math.round((selesai / total) * 100) };
 }
 
+/** Hanya path internal: diawali '/', tanpa backslash/spasi/karakter kontrol, origin tetap. */
+function safeUrl(url: string): boolean {
+  if (!url.startsWith('/') || /[\\\s\u0000-\u001f\u007f]/.test(url)) return false;
+  try {
+    return new URL(url, 'https://x.invalid').origin === 'https://x.invalid';
+  } catch {
+    return false;
+  }
+}
+
 export function getLast(s: Store): Last | null {
   const raw = read(s, LAST);
   if (!raw) return null;
   try {
     const v = JSON.parse(raw);
-    if (v && typeof v.id === 'string' && typeof v.judul === 'string' && typeof v.project === 'string' && typeof v.url === 'string') {
+    if (v && typeof v.id === 'string' && typeof v.judul === 'string' && typeof v.project === 'string' && typeof v.url === 'string' && safeUrl(v.url)) {
       return { id: v.id, judul: v.judul, project: v.project, url: v.url, at: Number(v.at) || 0 };
     }
   } catch {

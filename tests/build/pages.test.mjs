@@ -100,3 +100,18 @@ test('beranda: indeks pencarian JSON berisi 3 materi, kotak cari ada', () => {
   assert.ok(root.querySelector('ul#search-results[hidden]'));
   assert.equal(root.querySelectorAll('[data-project-id]').length, 2);
 });
+
+test('tepat satu <main> per halaman', () => {
+  for (const f of ['index.html', 'devops/index.html', 'devops/fase-0/linux-jaringan-git/index.html', 'devops/silabus-docker-kubernetes/index.html', '404.html']) {
+    const html = readFileSync(`dist/${f}`, 'utf8');
+    assert.equal((html.match(/<main[\s>]/g) || []).length, 1, f);
+  }
+});
+
+test('beranda: pencarian tersembunyi tanpa JS, ada status aria-live, tanpa lompatan h1 → h3', () => {
+  const root = page('index.html');
+  assert.ok(root.querySelector('.search[hidden]'));
+  assert.equal(root.querySelector('#search-status').getAttribute('aria-live'), 'polite');
+  assert.equal(root.querySelectorAll('h3').length, 0);
+  assert.equal(root.querySelectorAll('[data-project-id] h2').length, 2);
+});

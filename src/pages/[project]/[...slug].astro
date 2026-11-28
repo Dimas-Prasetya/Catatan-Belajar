@@ -26,12 +26,12 @@ const Content = isHtml ? null : (await render(entry)).Content;
       <a class="back" href={`/${project.id}/`}>← {project.data.judul}</a>
       <strong class="title">{data.judul}</strong>
       <nav>
-        {data.chat && <a href={data.chat} rel="noopener">Lihat chat asli</a>}
-        <a href={src}>Buka layar penuh</a>
+        {data.chat && <a href={data.chat} rel="noopener" class="chat-link" aria-label="Lihat chat asli"><span class="long">Lihat chat asli</span><span class="short" aria-hidden="true">Chat</span></a>}
+        <a href={src} class="full-link" aria-label="Buka layar penuh"><span class="long">Buka layar penuh</span><span class="short" aria-hidden="true">Penuh</span></a>
       </nav>
-      <button type="button" class="done-btn" data-owner hidden data-done-toggle data-done-id={entry.id} aria-pressed="false">Tandai selesai</button>
+      <button type="button" class="done-btn" data-owner hidden data-done-toggle data-done-id={entry.id} data-done="false">Tandai selesai</button>
     </header>
-    <iframe src={src} title={data.judul}></iframe>
+    <main><iframe src={src} title={data.judul}></iframe></main>
   </Base>
 ) : (
   <Base title={data.judul} description={data.deskripsi}>
@@ -40,7 +40,7 @@ const Content = isHtml ? null : (await render(entry)).Content;
         <p class="crumb"><a href={`/${project.id}/`}>← {project.data.judul}</a></p>
         <h1>{data.judul}</h1>
         {data.chat && <p class="crumb"><a href={data.chat} rel="noopener">Lihat chat asli</a></p>}
-        <p class="crumb"><button type="button" class="done-btn" data-owner hidden data-done-toggle data-done-id={entry.id} aria-pressed="false">Tandai selesai</button></p>
+        <p class="crumb"><button type="button" class="done-btn" data-owner hidden data-done-toggle data-done-id={entry.id} data-done="false">Tandai selesai</button></p>
       </div>
     </section>
     <section class="band alt">
@@ -55,9 +55,17 @@ const Content = isHtml ? null : (await render(entry)).Content;
   .bar a { color: var(--mute); text-decoration: none; }
   .bar a:hover { color: var(--accent); }
   .title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-family: var(--sans); font-size: 15px; font-weight: 800; }
-  .back { overflow: hidden; text-overflow: ellipsis; max-width: 35%; }
+  .back { overflow: hidden; text-overflow: ellipsis; max-width: 35%; min-width: 0; }
+  .short { display: none; }
   nav { display: flex; gap: 0.9rem; flex-shrink: 0; }
   .bar .done-btn { flex-shrink: 0; }
   iframe { display: block; width: 100%; height: calc(100vh - var(--bar-h)); height: calc(100dvh - var(--bar-h)); border: 0; background: #fff; }
-  @media (max-width: 560px) { .title { display: none; } .bar { justify-content: space-between; } }
+  @media (max-width: 560px) {
+    .title { display: none; }
+    .bar { justify-content: space-between; gap: 0.5rem; }
+    .back { flex: 1 1 0; max-width: none; }
+    nav { gap: 0.6rem; }
+    .long { display: none; }
+    .short { display: inline; }
+  }
 </style>

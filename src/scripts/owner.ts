@@ -21,7 +21,7 @@ function refresh() {
   }
   for (const btn of document.querySelectorAll<HTMLButtonElement>('button[data-done-toggle]')) {
     const on = done.has(btn.dataset.doneId ?? '');
-    btn.setAttribute('aria-pressed', String(on));
+    btn.dataset.done = String(on);
     btn.textContent = on ? 'Selesai ✓' : 'Tandai selesai';
   }
   for (const bar of document.querySelectorAll<HTMLElement>('[data-prog-ids]')) {
@@ -44,7 +44,7 @@ function refresh() {
   const card = document.querySelector<HTMLAnchorElement>('[data-lanjut]');
   if (card) {
     const last = getLast(s);
-    if (last && last.url.startsWith('/') && !last.url.startsWith('//')) {
+    if (last) {
       card.href = last.url;
       const j = card.querySelector('.lj');
       const p = card.querySelector('.lp');
@@ -82,7 +82,7 @@ function init() {
   document.addEventListener('click', (e) => {
     const t = e.target instanceof Element ? e.target.closest<HTMLButtonElement>('button[data-done-toggle]') : null;
     if (t?.dataset.doneId) {
-      setDone(s, t.dataset.doneId, t.getAttribute('aria-pressed') !== 'true');
+      setDone(s, t.dataset.doneId, t.dataset.done !== 'true');
       refresh();
     }
   });

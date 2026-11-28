@@ -79,6 +79,13 @@ describe('last', () => {
     setLast(s, last);
     expect(getLast(s)).toEqual(last);
   });
+  it('menolak url berbahaya, menerima path internal', () => {
+    const mk = (url: string) => fake({ 'cb:last': JSON.stringify({ ...last, url }) });
+    for (const bad of ['javascript:alert(1)', '//evil.com', '/\\evil.com', '/a b', '/a\nb', 'https://evil.com/']) {
+      expect(getLast(mk(bad))).toBeNull();
+    }
+    expect(getLast(mk('/devops/x/'))?.url).toBe('/devops/x/');
+  });
   it('rusak atau tak lengkap → null', () => {
     expect(getLast(fake({ 'cb:last': '{rusak' }))).toBeNull();
     expect(getLast(fake({ 'cb:last': '{"id":"a"}' }))).toBeNull();

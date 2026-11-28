@@ -45,7 +45,7 @@ const items: SearchItem[] = [...materi]
         {projects.map((p) => (
           <li class="card" data-project-id={p.id}>
             <a href={`/${p.id}/`}>
-              <h3>{p.data.judul}</h3>
+              <h2>{p.data.judul}</h2>
               <span class="desc">{p.data.deskripsi}</span>
               <small class="mono">{count(p.id) === 0 ? 'Belum ada materi' : `${count(p.id)} materi`}</small>
               <Progress ids={idsOf(p.id)} label={`Progres ${p.data.judul}`} />
@@ -62,7 +62,7 @@ const items: SearchItem[] = [...materi]
   .card a { display: grid; gap: 0.25rem; padding: 18px 20px; color: var(--ink); text-decoration: none; height: 100%; border-radius: 12px; }
   .card { transition: border-color 0.2s; }
   .card:hover, .card:focus-within { border-color: var(--c-blue); }
-  .card h3 { margin: 0; font-size: 22px; }
+  .card h2 { margin: 0; font-size: 22px; }
   .desc { color: var(--mute); }
   .lanjut { display: grid; gap: 2px; margin-top: 1.25rem; max-width: 560px; padding: 14px 18px; text-decoration: none; color: var(--ink); border-color: var(--c-green); }
   .lanjut:hover, .lanjut:focus-visible { border-color: var(--c-blue); }

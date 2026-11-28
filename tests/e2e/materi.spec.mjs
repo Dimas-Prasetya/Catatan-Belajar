@@ -5,6 +5,15 @@ const MATERI = [
   { page: '/devops/fase-0/linux-jaringan-git/', raw: '/materi/devops/fase-0/linux-jaringan-git.html' },
 ];
 
+// body memakai overflow-x: clip, jadi documentElement tidak lagi melaporkan overflow:
+// ukur elemen penampung langsung.
+async function overflowing(page) {
+  return page.evaluate(() =>
+    [...document.querySelectorAll('.band, .wrap, header.bar')]
+      .filter((el) => el.scrollWidth > el.clientWidth)
+      .map((el) => `${el.tagName}.${el.className}`));
+}
+
 // Kegagalan jaringan (mis. Google Fonts diblokir) bukan kegagalan; hanya pageerror.
 function trackErrors(page) {
   const errors = [];
@@ -59,8 +68,7 @@ for (const m of MATERI) {
     await page.goto(m.page);
     const w = await page.locator('header.bar').evaluate((el) => ({ sw: el.scrollWidth, cw: el.clientWidth }));
     expect(w.sw).toBeLessThanOrEqual(w.cw);
-    const doc = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
-    expect(doc).toBe(true);
+    expect(await overflowing(page)).toEqual([]);
   });
 }
 
@@ -86,7 +94,9 @@ test('pemilik: tandai selesai → lanjutkan belajar & progres beranda', async ({
   const btn = page.getByRole('button', { name: 'Tandai selesai' });
   await expect(btn).toBeVisible();
   await btn.click();
-  await expect(page.getByRole('button', { name: 'Selesai ✓' })).toHaveAttribute('aria-pressed', 'true');
+  const done = page.getByRole('button', { name: 'Selesai ✓' });
+  await expect(done).toBeVisible();
+  await expect(done).not.toHaveAttribute('aria-pressed', /.*/);
   await page.goto('/');
   const card = page.locator('[data-lanjut]');
   await expect(card).toBeVisible();
@@ -143,7 +153,7 @@ for (const url of ['/devops/', '/elektronika/', '/']) {
     await page.goto(LINUX);
     await page.getByRole('button', { name: 'Tandai selesai' }).click();
     await page.goto(url);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    expect(await overflowing(page)).toEqual([]);
   });
 }
 
@@ -154,5 +164,25 @@ test('bilah atas materi 375px mode pemilik tanpa scroll horizontal', async ({ pa
   await expect(page.getByRole('button', { name: /Tandai selesai|Selesai/ })).toBeVisible();
   const w = await page.locator('header.bar').evaluate((el) => ({ sw: el.scrollWidth, cw: el.clientWidth }));
   expect(w.sw).toBeLessThanOrEqual(w.cw);
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  expect(await overflowing(page)).toEqual([]);
+});
+
+test('bilah atas materi 375px dengan link chat + layar penuh + tombol pemilik tidak overflow', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('/?mode=saya');
+  await page.goto(LINUX);
+  await expect(page.getByRole('button', { name: /Tandai selesai|Selesai/ })).toBeVisible();
+  // Uji deterministik: suntikkan link chat dengan struktur yang sama seperti markup situs.
+  await page.evaluate(() => {
+    const nav = document.querySelector('header.bar nav');
+    const a = document.createElement('a');
+    a.href = 'https://example.com/chat';
+    a.className = 'chat-link';
+    a.setAttribute('aria-label', 'Lihat chat asli');
+    a.innerHTML = '<span class="long">Lihat chat asli</span><span class="short" aria-hidden="true">Chat</span>';
+    nav.prepend(a);
+  });
+  const w = await page.locator('header.bar').evaluate((el) => ({ sw: el.scrollWidth, cw: el.clientWidth }));
+  expect(w.sw).toBeLessThanOrEqual(w.cw);
+  expect(await overflowing(page)).toEqual([]);
 });

@@ -18,7 +18,7 @@ const full = title ? `${title} · Catatan Belajar` : 'Catatan Belajar';
   </head>
   <body>
     {!bare && <header class="site-head"><a href="/">Catatan Belajar</a></header>}
-    <slot />
+    {bare ? <slot /> : <main><slot /></main>}
     <script>import '../scripts/owner';</script>
   </body>
 </html>
