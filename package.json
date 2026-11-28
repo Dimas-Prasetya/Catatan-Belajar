@@ -1,0 +1,22 @@
+{
+  "name": "catatan-belajar",
+  "type": "module",
+  "version": "0.0.1",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro",
+    "test:unit": "vitest run",
+    "test:build": "node --test tests/build/",
+    "test": "npm run build && npm run test:unit && npm run test:build"
+  },
+  "dependencies": {
+    "astro": "^5.18.2"
+  },
+  "devDependencies": {
+    "node-html-parser": "^9.0.7",
+    "vitest": "^5.1.2"
+  }
+}
