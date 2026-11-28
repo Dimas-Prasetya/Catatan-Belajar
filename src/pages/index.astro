@@ -1,0 +1,38 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { assertFilesExist } from '../lib/validate';
+import { projectId } from '../lib/tree';
+
+const projects = (await getCollection('projects')).sort((a, b) => a.data.urutan - b.data.urutan);
+const materi = await getCollection('materi');
+assertFilesExist(materi, 'public/materi');
+const count = (id: string) => materi.filter((m) => projectId(m) === id).length;
+---
+<Base>
+  <main class="wrap">
+    <h1>Catatan Belajar</h1>
+    <p class="lede">Materi yang kususun sambil belajar, dikelompokkan per project dan fase.</p>
+    <ul class="shelf">
+      {projects.map((p, i) => (
+        <li class="book" style={`--hue:${(i * 47 + 190) % 360}`}>
+          <a href={`/${p.id}/`}>
+            <strong>{p.data.judul}</strong>
+            <span>{p.data.deskripsi}</span>
+            <small>{count(p.id) === 0 ? 'Belum ada materi' : `${count(p.id)} materi`}</small>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </main>
+</Base>
+<style>
+  h1 { font-size: 2.1rem; margin: 1rem 0 0.25rem; }
+  .shelf { list-style: none; padding: 0; margin: 2rem 0 0; display: grid; gap: 0.75rem; }
+  .book { background: var(--surface); border: 1px solid var(--line); border-left: 10px solid hsl(var(--hue) 35% 38%); border-radius: 2px 6px 6px 2px; }
+  .book a { display: grid; gap: 0.15rem; padding: 1rem 1.1rem; color: var(--ink); text-decoration: none; }
+  .book a:hover strong { text-decoration: underline; text-underline-offset: 0.2em; }
+  .book strong { font-size: 1.2rem; }
+  .book span { color: var(--muted); }
+  .book small { font: 0.85rem var(--sans); color: var(--muted); }
+</style>

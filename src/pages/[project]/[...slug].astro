@@ -1,0 +1,54 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { materiSlug, projectId } from '../../lib/tree';
+
+export async function getStaticPaths() {
+  const materi = await getCollection('materi');
+  const projects = await getCollection('projects');
+  return materi.map((entry) => {
+    const pid = projectId(entry);
+    return {
+      params: { project: pid, slug: materiSlug(entry) },
+      props: { entry, project: projects.find((p) => p.id === pid)! },
+    };
+  });
+}
+const { entry, project } = Astro.props;
+const { data } = entry;
+const isHtml = data.tipe === 'html';
+const src = `/materi/${data.file}`;
+const Content = isHtml ? null : (await render(entry)).Content;
+---
+{isHtml ? (
+  <Base title={data.judul} description={data.deskripsi} bare>
+    <header class="bar">
+      <a class="back" href={`/${project.id}/`}>← {project.data.judul}</a>
+      <strong class="title">{data.judul}</strong>
+      <nav>
+        {data.chat && <a href={data.chat} rel="noopener">Lihat chat asli</a>}
+        <a href={src}>Buka layar penuh</a>
+      </nav>
+    </header>
+    <iframe src={src} title={data.judul}></iframe>
+  </Base>
+) : (
+  <Base title={data.judul} description={data.deskripsi}>
+    <main class="wrap">
+      <p class="crumb"><a href={`/${project.id}/`}>← {project.data.judul}</a></p>
+      <h1>{data.judul}</h1>
+      {data.chat && <p class="crumb"><a href={data.chat} rel="noopener">Lihat chat asli</a></p>}
+      <article class="prose">{Content && <Content />}</article>
+    </main>
+  </Base>
+)}
+<style>
+  .bar { height: var(--bar-h); display: flex; align-items: center; gap: 0.75rem; padding: 0 0.75rem; background: var(--surface); border-bottom: 1px solid var(--line); font: 0.9rem var(--sans); white-space: nowrap; }
+  .title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .back { overflow: hidden; text-overflow: ellipsis; max-width: 35%; }
+  nav { display: flex; gap: 0.9rem; }
+  iframe { display: block; width: 100%; height: calc(100dvh - var(--bar-h)); border: 0; background: #fff; }
+  h1 { font-size: 2rem; margin: 0.5rem 0 0.5rem; }
+  .crumb { font: 0.9rem var(--sans); margin: 0; }
+  @media (max-width: 560px) { .title { display: none; } .bar { justify-content: space-between; } }
+</style>

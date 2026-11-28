@@ -31,7 +31,7 @@ export type Tree = {
 const byUrutanJudul = (a: MateriEntry, b: MateriEntry) =>
   a.data.urutan - b.data.urutan || a.data.judul.localeCompare(b.data.judul, 'id');
 
-const projectId = (m: MateriEntry) =>
+export const projectId = (m: MateriEntry) =>
   typeof m.data.project === 'string' ? m.data.project : m.data.project.id;
 
 /** Group a project's materi into rujukan (no fase) and ascending fase. */

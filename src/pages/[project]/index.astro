@@ -1,0 +1,55 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { buildTree, materiSlug } from '../../lib/tree';
+
+export async function getStaticPaths() {
+  const projects = await getCollection('projects');
+  const materi = await getCollection('materi');
+  return projects.map((project) => ({
+    params: { project: project.id },
+    props: { project, tree: buildTree(project, materi) },
+  }));
+}
+const { project, tree } = Astro.props;
+const empty = tree.fase.length === 0 && tree.rujukan.length === 0;
+const href = (m: (typeof tree.rujukan)[number]) => `/${project.id}/${materiSlug(m)}/`;
+---
+<Base title={project.data.judul} description={project.data.deskripsi}>
+  <main class="wrap">
+    <p class="crumb"><a href="/">← Semua project</a></p>
+    <h1>{project.data.judul}</h1>
+    <p class="lede">{project.data.deskripsi}</p>
+    {empty && <p class="empty">Belum ada materi.</p>}
+    {tree.fase.map((f) => (
+      <section>
+        <h2>Fase {f.nomor}: {f.nama}</h2>
+        <ol>
+          {f.materi.map((m) => (
+            <li><a href={href(m)}>{m.data.judul}</a><span>{m.data.deskripsi}</span></li>
+          ))}
+        </ol>
+      </section>
+    ))}
+    {tree.rujukan.length > 0 && (
+      <section>
+        <h2>Rujukan</h2>
+        <ul>
+          {tree.rujukan.map((m) => (
+            <li><a href={href(m)}>{m.data.judul}</a><span>{m.data.deskripsi}</span></li>
+          ))}
+        </ul>
+      </section>
+    )}
+  </main>
+</Base>
+<style>
+  h1 { font-size: 2rem; margin: 0.5rem 0 0.25rem; }
+  .crumb { font: 0.9rem var(--sans); margin: 0; }
+  section { margin-top: 2.25rem; }
+  h2 { font-size: 1.25rem; padding-bottom: 0.35rem; border-bottom: 1px solid var(--line); }
+  ol, ul { list-style: none; padding: 0; margin: 0; }
+  li { display: grid; padding: 0.7rem 0; border-bottom: 1px solid var(--line); }
+  li a { font-weight: 600; }
+  li span, .empty { color: var(--muted); }
+</style>
