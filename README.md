@@ -1,0 +1,49 @@
+# Catatan Belajar
+
+Situs statis publik (Astro 5, dihosting di Cloudflare Pages) untuk menyimpan materi belajar dengan struktur Project → Fase → Materi. Materi berupa halaman HTML interaktif (dari Claude) atau dokumen Markdown.
+
+Repo: https://github.com/Dimas-Prasetya/catatan-belajar
+
+## Jalankan lokal
+
+```bash
+npm install
+npm run dev       # server pengembangan
+npm run build     # hasil ke dist/
+npm run preview   # lihat hasil build
+```
+
+Tes:
+
+```bash
+npm test          # build + tes unit + tes build
+npm run test:e2e  # Playwright (butuh chromium, terpisah dari npm test)
+```
+
+Untuk e2e, pasang browser dengan `npx playwright install --with-deps chromium`. Bila memakai Chrome sistem, set `CHROME_PATH=/usr/bin/google-chrome`.
+
+## Menambah materi
+
+1. Taruh berkas HTML di `public/materi/<project>/fase-<n>/<nama>.html` (untuk dokumen, tulis isinya langsung sebagai Markdown pada langkah 2).
+2. Buat `src/content/materi/<project>/fase-<n>/<nama>.md` dengan frontmatter: `judul`, `deskripsi`, `project` (id project), `fase` (nomor, wajib untuk html), `urutan`, `tipe` (`html` atau `dokumen`), `file` (wajib untuk html; path relatif terhadap `public/materi`, mis. `elektronika/fase-0/nama.html`), serta opsional `chat` (tautan chat asli) dan `tanggal`. Materi rujukan tanpa fase ditaruh langsung di folder project.
+3. Jalankan `npm test` agar halaman dan tautannya tervalidasi.
+4. Commit dan push ke `main`; Cloudflare Pages membangun ulang otomatis.
+
+## Menambah project
+
+Buat `src/content/projects/<id>.md` dengan frontmatter `judul`, `deskripsi`, `urutan`, dan opsional `fase` (daftar `{ nomor, nama }`). Lalu tambahkan materinya seperti di atas. Project muncul otomatis di beranda.
+
+## Deploy ke Cloudflare Pages
+
+1. Workers & Pages → Create → Pages → Connect to Git.
+2. Pilih repo `Dimas-Prasetya/catatan-belajar`.
+3. Framework preset: **Astro**.
+4. Build command: `npm run build`.
+5. Output directory: `dist`.
+6. Save and Deploy.
+
+Bila build mengeluh soal versi Node, set environment variable `NODE_VERSION=22`.
+
+## Catatan kompatibilitas
+
+Semua materi saat ini berjalan di luar claude.ai. Materi yang memakai fitur khusus claude.ai (misalnya `window.claude`) tidak akan berfungsi di situs ini. Materi bisa diunduh dari claude.ai atau diminta langsung dari Claude.
