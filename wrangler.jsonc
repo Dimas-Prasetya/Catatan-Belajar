@@ -1,0 +1,9 @@
+{
+  // Situs statis: Cloudflare Workers menyajikan isi folder dist hasil `npm run build`.
+  "name": "catatan-belajar",
+  "compatibility_date": "2026-11-28",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page"
+  }
+}

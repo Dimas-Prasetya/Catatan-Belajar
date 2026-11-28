@@ -1,8 +1,8 @@
 # Catatan Belajar
 
-Situs statis publik (Astro 5, dihosting di Cloudflare Pages) untuk menyimpan materi belajar dengan struktur Project → Fase → Materi. Materi berupa halaman HTML interaktif (dari Claude) atau dokumen Markdown.
+Situs statis publik (Astro 5, dihosting di Cloudflare Workers) untuk menyimpan materi belajar dengan struktur Project → Fase → Materi. Materi berupa halaman HTML interaktif (dari Claude) atau dokumen Markdown.
 
-Repo: https://github.com/Dimas-Prasetya/catatan-belajar
+Repo: https://github.com/Dimas-Prasetya/Catatan-Belajar
 
 ## Jalankan lokal
 
@@ -32,20 +32,21 @@ Untuk e2e, pasang browser dengan `npx playwright install --with-deps chromium`. 
 
    Peringatan: setiap materi `.md` harus berada di dalam folder project-nya, dan frontmatter `project` harus sama dengan nama folder itu.
 4. Jalankan `npm test` agar halaman dan tautannya tervalidasi.
-5. Commit dan push ke `main`; Cloudflare Pages membangun ulang otomatis.
+5. Commit dan push ke `main`; Cloudflare membangun ulang otomatis.
 
 ## Menambah project
 
 Buat `src/content/projects/<id>.md` dengan frontmatter `judul`, `deskripsi`, `urutan`, dan opsional `fase` (daftar `{ nomor, nama }`). Lalu tambahkan materinya seperti di atas. Project muncul otomatis di beranda.
 
-## Deploy ke Cloudflare Pages
+## Deploy ke Cloudflare Workers
 
-1. Workers & Pages → Create → Pages → Connect to Git.
-2. Pilih repo `Dimas-Prasetya/catatan-belajar`.
-3. Framework preset: **Astro**.
-4. Build command: `npm run build`.
-5. Output directory: `dist`.
-6. Save and Deploy.
+Konfigurasinya ada di `wrangler.jsonc` (menyajikan folder `dist` sebagai situs statis, dengan halaman 404 sendiri).
+
+1. Workers & Pages → Create application → Import a repository (Connect to Git).
+2. Pilih repo `Dimas-Prasetya/Catatan-Belajar`.
+3. Build command: `npm run build`.
+4. Deploy command: `npx wrangler deploy` (biasanya sudah terisi otomatis).
+5. Save and Deploy. Situs tersedia di alamat `*.workers.dev`.
 
 Bila build mengeluh soal versi Node, set environment variable `NODE_VERSION=22`.
 
