@@ -80,3 +80,23 @@ test('daftar materi memuat label tipe', () => {
   const ruj = dv.querySelectorAll('section').find((s) => s.querySelector('h2')?.text.trim() === 'Rujukan');
   assert.equal(ruj.querySelector('.tipe').text.trim(), 'Dokumen');
 });
+
+test('project devops: peta jalan 8 fase, 1 tersedia, 7 akan datang', () => {
+  const root = page('devops/index.html');
+  assert.equal(root.querySelectorAll('.roadmap li').length, 8);
+  assert.equal(root.querySelectorAll('.roadmap a[href="#fase-0"]').length, 1);
+  assert.equal(root.querySelectorAll('.roadmap a').length, 1);
+  assert.equal(root.querySelectorAll('.roadmap li').filter((li) => li.text.includes('akan datang')).length, 7);
+  assert.equal(root.querySelector('.roadmap li[data-fase="3"]').getAttribute('data-fase'), '3');
+});
+
+test('beranda: indeks pencarian JSON berisi 3 materi, kotak cari ada', () => {
+  const root = page('index.html');
+  const items = JSON.parse(root.querySelector('script#search-index').text);
+  assert.equal(items.length, 3);
+  for (const k of ['id', 'judul', 'deskripsi', 'project', 'projectJudul', 'tipe', 'url']) assert.ok(k in items[0], k);
+  assert.ok(root.querySelector('input[type="search"]'));
+  assert.equal(root.querySelectorAll('[aria-pressed]').length, 3);
+  assert.ok(root.querySelector('ul#search-results[hidden]'));
+  assert.equal(root.querySelectorAll('[data-project-id]').length, 2);
+});

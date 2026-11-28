@@ -1,0 +1,36 @@
+---
+import type { RoadmapFase } from '../lib/roadmap';
+interface Props { fase: RoadmapFase[] }
+const { fase } = Astro.props;
+---
+{fase.length > 0 && (
+  <nav class="roadmap-scroll" aria-label="Peta jalan fase" tabindex="0">
+    <ol class="roadmap">
+      {fase.map((f) => (
+        <li data-fase={f.nomor} class={f.tersedia ? 'ada' : 'nanti'}>
+          {f.tersedia ? (
+            <a href={`#fase-${f.nomor}`}><span class="dot" aria-hidden="true"></span><span class="no mono">Fase {f.nomor}</span><span class="nm">{f.nama}</span><small class="mono">{f.jumlah} materi</small></a>
+          ) : (
+            <span class="soon"><span class="dot" aria-hidden="true"></span><span class="no mono">Fase {f.nomor}</span><span class="nm">{f.nama}</span><small class="mono">akan datang</small></span>
+          )}
+        </li>
+      ))}
+    </ol>
+  </nav>
+)}
+<style>
+  .roadmap-scroll { overflow-x: auto; margin-top: 1.25rem; padding-bottom: 8px; }
+  .roadmap { list-style: none; margin: 0; padding: 0; display: flex; gap: 0; min-width: min-content; }
+  .roadmap li { flex: 0 0 150px; position: relative; padding-top: 22px; }
+  .roadmap li::before { content: ''; position: absolute; top: 7px; left: 0; right: 0; height: 2px; background: var(--line); }
+  .roadmap li.ada::before { background: var(--c-blue); }
+  .dot { position: absolute; top: 0; left: 0; width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--line); background: var(--bg); }
+  .ada .dot { border-color: var(--c-blue); background: var(--c-blue); }
+  .roadmap a, .soon { display: grid; gap: 2px; padding-right: 12px; text-decoration: none; color: var(--ink); }
+  .roadmap a { transition: transform 0.2s; }
+  .roadmap a:hover .nm, .roadmap a:focus-visible .nm { color: var(--accent); text-decoration: underline; }
+  .no { font-size: 13px; color: var(--mute); }
+  .nm { font-weight: 800; line-height: 1.25; }
+  small { font-size: 13px; color: var(--mute); }
+  .nanti { opacity: 0.55; }
+</style>

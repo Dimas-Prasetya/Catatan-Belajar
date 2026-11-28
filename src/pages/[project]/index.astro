@@ -2,16 +2,18 @@
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import { buildTree, materiSlug } from '../../lib/tree';
+import { buildRoadmap } from '../../lib/roadmap';
+import Roadmap from '../../components/Roadmap.astro';
 
 export async function getStaticPaths() {
   const projects = await getCollection('projects');
   const materi = await getCollection('materi');
   return projects.map((project) => ({
     params: { project: project.id },
-    props: { project, tree: buildTree(project, materi) },
+    props: { project, tree: buildTree(project, materi), roadmap: buildRoadmap(project, materi) },
   }));
 }
-const { project, tree } = Astro.props;
+const { project, tree, roadmap } = Astro.props;
 const empty = tree.fase.length === 0 && tree.rujukan.length === 0;
 const href = (m: (typeof tree.rujukan)[number]) => `/${project.id}/${materiSlug(m)}/`;
 const interaktif = (m: (typeof tree.rujukan)[number]) => m.data.tipe === 'html';
@@ -22,6 +24,7 @@ const interaktif = (m: (typeof tree.rujukan)[number]) => m.data.tipe === 'html';
       <p class="crumb"><a href="/">← Semua project</a></p>
       <h1>{project.data.judul}</h1>
       <p class="lede">{project.data.deskripsi}</p>
+      <Roadmap fase={roadmap} />
     </div>
   </section>
   {empty && <section class="band alt"><div class="wrap"><p class="empty">Belum ada materi.</p></div></section>}

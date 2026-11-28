@@ -34,6 +34,12 @@ const byUrutanJudul = (a: MateriEntry, b: MateriEntry) =>
 export const projectId = (m: MateriEntry) =>
   typeof m.data.project === 'string' ? m.data.project : m.data.project.id;
 
+/** Nama & label fase; fallback "Fase N" bila tak terdaftar di frontmatter project. */
+export function faseLabel(project: ProjectEntry, nomor: number): { nama: string; label: string } {
+  const named = project.data.fase?.find((f) => f.nomor === nomor)?.nama;
+  return { nama: named ?? `Fase ${nomor}`, label: named ? `Fase ${nomor}: ${named}` : `Fase ${nomor}` };
+}
+
 /** Group a project's materi into rujukan (no fase) and ascending fase. */
 export function buildTree(project: ProjectEntry, materi: MateriEntry[]): Tree {
   const own = materi.filter((m) => projectId(m) === project.id);
@@ -48,11 +54,9 @@ export function buildTree(project: ProjectEntry, materi: MateriEntry[]): Tree {
   const fase = [...groups.entries()]
     .sort(([a], [b]) => a - b)
     .map(([nomor, items]) => {
-      const named = project.data.fase?.find((f) => f.nomor === nomor)?.nama;
       return {
         nomor,
-        nama: named ?? `Fase ${nomor}`,
-        label: named ? `Fase ${nomor}: ${named}` : `Fase ${nomor}`,
+        ...faseLabel(project, nomor),
         materi: items.sort(byUrutanJudul),
       };
     });

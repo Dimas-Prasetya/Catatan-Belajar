@@ -2,12 +2,26 @@
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import { assertFilesExist } from '../lib/validate';
-import { projectId } from '../lib/tree';
+import { projectId, materiSlug } from '../lib/tree';
+import Search from '../components/Search.astro';
+import type { SearchItem } from '../lib/search';
 
 const projects = (await getCollection('projects')).sort((a, b) => a.data.urutan - b.data.urutan);
 const materi = await getCollection('materi');
 assertFilesExist(materi, 'public/materi');
 const count = (id: string) => materi.filter((m) => projectId(m) === id).length;
+const titleOf = (id: string) => projects.find((p) => p.id === id)?.data.judul ?? id;
+const items: SearchItem[] = [...materi]
+  .sort((a, b) => a.data.urutan - b.data.urutan || a.data.judul.localeCompare(b.data.judul, 'id'))
+  .map((m) => ({
+    id: m.id,
+    judul: m.data.judul,
+    deskripsi: m.data.deskripsi,
+    project: projectId(m),
+    projectJudul: titleOf(projectId(m)),
+    tipe: m.data.tipe,
+    url: `/${projectId(m)}/${materiSlug(m)}/`,
+  }));
 ---
 <Base>
   <section class="band" id="judul">
@@ -15,6 +29,7 @@ const count = (id: string) => materi.filter((m) => projectId(m) === id).length;
       <p class="eyebrow">catatan-belajar</p>
       <h1>Catatan Belajar</h1>
       <p class="lede">Materi yang kususun sambil belajar, dikelompokkan per project dan fase.</p>
+      <Search items={items} />
     </div>
   </section>
   <section class="band alt" id="project">

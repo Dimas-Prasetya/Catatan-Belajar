@@ -1,0 +1,97 @@
+---
+import type { SearchItem } from '../lib/search';
+interface Props { items: SearchItem[] }
+const { items } = Astro.props;
+---
+<div class="search">
+  <label class="sr" for="q">Cari materi</label>
+  <input id="q" type="search" placeholder="Cari materi…" autocomplete="off" />
+  <div class="filters" role="group" aria-label="Filter jenis materi">
+    <button type="button" class="chip" data-tipe="semua" aria-pressed="true">Semua</button>
+    <button type="button" class="chip k-green" data-tipe="html" aria-pressed="false">Interaktif</button>
+    <button type="button" class="chip k-purple" data-tipe="dokumen" aria-pressed="false">Dokumen</button>
+  </div>
+  <ul id="search-results" class="results" hidden></ul>
+  <p id="search-empty" class="empty" hidden>Tidak ada materi yang cocok.</p>
+  <script type="application/json" id="search-index" set:html={JSON.stringify(items).replace(/</g, '\\u003c')} />
+</div>
+<script>
+  import { filterItems, normalize, type SearchItem, type TipeFilter } from '../lib/search';
+
+  const q = document.getElementById('q') as HTMLInputElement | null;
+  const list = document.getElementById('search-results') as HTMLUListElement | null;
+  const empty = document.getElementById('search-empty');
+  const cards = document.getElementById('project');
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>('.filters button')];
+  let items: SearchItem[] = [];
+  try {
+    items = JSON.parse(document.getElementById('search-index')?.textContent ?? '[]');
+  } catch {
+    items = [];
+  }
+  let tipe: TipeFilter = 'semua';
+
+  function row(it: SearchItem) {
+    const li = document.createElement('li');
+    li.dataset.materiId = it.id;
+    const a = document.createElement('a');
+    a.href = it.url;
+    a.textContent = it.judul;
+    const chip = document.createElement('small');
+    const interaktif = it.tipe === 'html';
+    chip.className = `tipe chip ${interaktif ? 'k-green' : 'k-purple'}`;
+    chip.textContent = interaktif ? 'Interaktif' : 'Dokumen';
+    const desc = document.createElement('span');
+    desc.className = 'desc';
+    desc.textContent = it.deskripsi;
+    const proj = document.createElement('span');
+    proj.className = 'proj mono';
+    proj.textContent = it.projectJudul;
+    li.append(a, chip, desc, proj);
+    return li;
+  }
+
+  function render() {
+    if (!q || !list) return;
+    const active = normalize(q.value) !== '' || tipe !== 'semua';
+    if (cards) cards.hidden = active;
+    list.hidden = !active;
+    if (!active) {
+      if (empty) empty.hidden = true;
+      return;
+    }
+    const found = filterItems(items, q.value, tipe);
+    list.replaceChildren(...found.map(row));
+    if (empty) empty.hidden = found.length > 0;
+    list.hidden = found.length === 0;
+  }
+
+  q?.addEventListener('input', render);
+  for (const b of buttons) {
+    b.addEventListener('click', () => {
+      tipe = (b.dataset.tipe as TipeFilter) ?? 'semua';
+      for (const o of buttons) o.setAttribute('aria-pressed', String(o === b));
+      render();
+    });
+  }
+</script>
+<style>
+  .search { display: grid; gap: 12px; margin-top: 1.25rem; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  input[type='search'] { width: 100%; max-width: 560px; font: inherit; padding: 12px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--ink); }
+  input[type='search']:focus { border-color: var(--c-blue); }
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; }
+  .filters button { font: inherit; font-weight: 600; font-size: 14px; border: 1px solid transparent; cursor: pointer; --c: var(--ink); }
+  .filters button.k-green { --c: var(--c-green); }
+  .filters button.k-purple { --c: var(--c-purple); }
+  .filters button[aria-pressed='true'] { border-color: var(--c); }
+  .results { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; max-width: 760px; }
+  .results[hidden], .empty[hidden] { display: none; }
+  .results :global(li) { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; align-items: center; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); }
+  .results :global(li a) { font-weight: 800; font-size: 18px; color: var(--ink); text-decoration: none; }
+  .results :global(li a:hover) { color: var(--accent); text-decoration: underline; }
+  .results :global(.desc) { grid-column: 1 / -1; color: var(--mute); }
+  .results :global(.proj) { grid-column: 1 / -1; color: var(--mute); font-size: 13px; }
+  .results :global(.tipe) { font-size: 13px; }
+  .empty { color: var(--mute); }
+</style>
