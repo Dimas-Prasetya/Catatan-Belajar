@@ -23,7 +23,7 @@ const href = (m: (typeof tree.rujukan)[number]) => `/${project.id}/${materiSlug(
     {empty && <p class="empty">Belum ada materi.</p>}
     {tree.fase.map((f) => (
       <section>
-        <h2>Fase {f.nomor}: {f.nama}</h2>
+        <h2>{f.label}</h2>
         <ol>
           {f.materi.map((m) => (
             <li><a href={href(m)}>{m.data.judul}</a><span>{m.data.deskripsi}</span></li>

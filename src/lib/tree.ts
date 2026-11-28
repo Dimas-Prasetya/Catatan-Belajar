@@ -25,7 +25,7 @@ export type ProjectEntry = {
 
 export type Tree = {
   rujukan: MateriEntry[];
-  fase: { nomor: number; nama: string; materi: MateriEntry[] }[];
+  fase: { nomor: number; nama: string; label: string; materi: MateriEntry[] }[];
 };
 
 const byUrutanJudul = (a: MateriEntry, b: MateriEntry) =>
@@ -47,11 +47,15 @@ export function buildTree(project: ProjectEntry, materi: MateriEntry[]): Tree {
   }
   const fase = [...groups.entries()]
     .sort(([a], [b]) => a - b)
-    .map(([nomor, items]) => ({
-      nomor,
-      nama: project.data.fase?.find((f) => f.nomor === nomor)?.nama ?? `Fase ${nomor}`,
-      materi: items.sort(byUrutanJudul),
-    }));
+    .map(([nomor, items]) => {
+      const named = project.data.fase?.find((f) => f.nomor === nomor)?.nama;
+      return {
+        nomor,
+        nama: named ?? `Fase ${nomor}`,
+        label: named ? `Fase ${nomor}: ${named}` : `Fase ${nomor}`,
+        materi: items.sort(byUrutanJudul),
+      };
+    });
   return { rujukan, fase };
 }
 

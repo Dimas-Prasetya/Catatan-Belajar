@@ -47,7 +47,7 @@ const Content = isHtml ? null : (await render(entry)).Content;
   .title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   .back { overflow: hidden; text-overflow: ellipsis; max-width: 35%; }
   nav { display: flex; gap: 0.9rem; }
-  iframe { display: block; width: 100%; height: calc(100dvh - var(--bar-h)); border: 0; background: #fff; }
+  iframe { display: block; width: 100%; height: calc(100vh - var(--bar-h)); height: calc(100dvh - var(--bar-h)); border: 0; background: #fff; }
   h1 { font-size: 2rem; margin: 0.5rem 0 0.5rem; }
   .crumb { font: 0.9rem var(--sans); margin: 0; }
   @media (max-width: 560px) { .title { display: none; } .bar { justify-content: space-between; } }

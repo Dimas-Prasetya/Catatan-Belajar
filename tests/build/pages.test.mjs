@@ -65,3 +65,10 @@ test('html materi byte-identik', () => {
     assert.ok(readFileSync(`dist/materi/${f}`).equals(readFileSync(`public/materi/${f}`)), f);
   }
 });
+
+test('judul fase: bernama "Fase N: nama", tanpa nama persis "Fase N"', () => {
+  const headings = page('contoh-a/index.html').querySelectorAll('h2').map((h) => h.text.trim());
+  assert.ok(headings.includes('Fase 0: Dasar'));
+  assert.ok(headings.includes('Fase 3'));
+  assert.ok(!headings.some((t) => t.includes('Fase 3: Fase 3')));
+});

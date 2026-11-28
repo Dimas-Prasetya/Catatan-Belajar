@@ -28,6 +28,7 @@ describe('buildTree', () => {
       m('a/fase-2/y', 'a', { fase: 2 }),
     ]);
     expect(tree.fase.map((f) => f.nama)).toEqual(['Dasar', 'Fase 2']);
+    expect(tree.fase.map((f) => f.label)).toEqual(['Fase 1: Dasar', 'Fase 2']);
   });
 
   it('dokumen tanpa fase masuk rujukan', () => {
