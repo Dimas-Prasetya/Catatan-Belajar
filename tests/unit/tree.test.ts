@@ -42,6 +42,18 @@ describe('buildTree', () => {
   });
 });
 
+describe('buildTree dengan reference object', () => {
+  it('menerima data.project berbentuk { collection, id }', () => {
+    const ref = m('a/fase-0/x', 'a', { fase: 0 });
+    (ref.data as { project: unknown }).project = { collection: 'projects', id: 'a' };
+    const other = m('b/fase-0/y', 'b', { fase: 0 });
+    (other.data as { project: unknown }).project = { collection: 'projects', id: 'b' };
+    const tree = buildTree(p('a'), [ref, other]);
+    expect(tree.fase).toHaveLength(1);
+    expect(tree.fase[0].materi[0].id).toBe('a/fase-0/x');
+  });
+});
+
 describe('materiSlug', () => {
   it('membuang prefix project', () => {
     expect(materiSlug({ id: 'devops/fase-0/linux' } as MateriEntry)).toBe('fase-0/linux');

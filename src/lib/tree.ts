@@ -3,7 +3,7 @@ export type MateriEntry = {
   data: {
     judul: string;
     deskripsi: string;
-    project: string;
+    project: string | { id: string };
     fase?: number;
     urutan: number;
     tipe: 'html' | 'dokumen';
@@ -29,11 +29,14 @@ export type Tree = {
 };
 
 const byUrutanJudul = (a: MateriEntry, b: MateriEntry) =>
-  a.data.urutan - b.data.urutan || a.data.judul.localeCompare(b.data.judul);
+  a.data.urutan - b.data.urutan || a.data.judul.localeCompare(b.data.judul, 'id');
+
+const projectId = (m: MateriEntry) =>
+  typeof m.data.project === 'string' ? m.data.project : m.data.project.id;
 
 /** Group a project's materi into rujukan (no fase) and ascending fase. */
 export function buildTree(project: ProjectEntry, materi: MateriEntry[]): Tree {
-  const own = materi.filter((m) => m.data.project === project.id);
+  const own = materi.filter((m) => projectId(m) === project.id);
   const rujukan = own.filter((m) => m.data.fase === undefined).sort(byUrutanJudul);
   const groups = new Map<number, MateriEntry[]>();
   for (const m of own) {
