@@ -55,6 +55,18 @@ describe('buildTree dengan reference object', () => {
   });
 });
 
+describe('nama file sama di dua project', () => {
+  it('tetap terpisah per project dengan id dan slug berbeda', () => {
+    const a = m('a/fase-0/lampu', 'a', { fase: 0 });
+    const b = m('b/fase-0/lampu', 'b', { fase: 0 });
+    const all = [a, b];
+    expect(buildTree(p('a'), all).fase[0].materi).toEqual([a]);
+    expect(buildTree(p('b'), all).fase[0].materi).toEqual([b]);
+    expect(materiSlug(a)).toBe(materiSlug(b));
+    expect(a.id).not.toBe(b.id);
+  });
+});
+
 describe('materiSlug', () => {
   it('membuang prefix project', () => {
     expect(materiSlug({ id: 'devops/fase-0/linux' } as MateriEntry)).toBe('fase-0/linux');

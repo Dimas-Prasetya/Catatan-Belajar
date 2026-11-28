@@ -1,0 +1,569 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Hukum Ohm · Minggu 1</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Public+Sans:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: satu kolom "buku catatan lab" ±760px, blok bernomor sesuai urutan sesi; widget = panel instrumen */
+:root{
+  --paper:#f2f5f4; --card:#ffffff; --ink:#15211f; --muted:#56655f; --line:#d3dcd8; --soft:#e7eeeb;
+  --accent:#3a3592; --accent-soft:#e6e5f6;
+  --vplus:#cf3535; --gnd:#6c7774; --sig:#2672c4; --cur:#e8950f; --ok:#2a8f4e; --warn:#c77a00; --bad:#c62f2f;
+  --resbody:#e6cf9f;
+  --f-display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body:"Public Sans", "Segoe UI", system-ui, sans-serif;
+  --f-mono:"JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --paper:#111816; --card:#18211e; --ink:#e3ebe8; --muted:#97a6a1; --line:#2b3733; --soft:#1f2a27;
+  --accent:#aaa6ff; --accent-soft:#25244a;
+  --vplus:#ff6a6a; --gnd:#8f9b97; --sig:#5ea8ff; --cur:#ffb53d; --ok:#4cc477; --warn:#f0a531; --bad:#ff6a6a;
+  --resbody:#c9b07c; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --paper:#111816; --card:#18211e; --ink:#e3ebe8; --muted:#97a6a1; --line:#2b3733; --soft:#1f2a27;
+  --accent:#aaa6ff; --accent-soft:#25244a;
+  --vplus:#ff6a6a; --gnd:#8f9b97; --sig:#5ea8ff; --cur:#ffb53d; --ok:#4cc477; --warn:#f0a531; --bad:#ff6a6a;
+  --resbody:#c9b07c; color-scheme:dark }
+
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.6;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));padding-block:28px 56px}
+.wrap{max-width:780px;margin:0 auto;display:flex;flex-direction:column;gap:40px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;line-height:1.15;margin:0}
+h1{font-size:clamp(2rem,6vw,3rem);font-weight:800;letter-spacing:-.02em}
+h2{font-size:1.55rem;font-weight:800;display:flex;align-items:baseline;gap:12px}
+h2 .n{font-family:var(--f-mono);font-size:.8rem;font-weight:600;color:var(--accent);letter-spacing:.06em}
+h3{font-size:1.1rem;font-weight:600}
+p{margin:0;max-width:66ch}
+section{display:flex;flex-direction:column;gap:14px}
+.mono,code{font-family:var(--f-mono);font-size:.92em}
+.muted{color:var(--muted)}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+em.term{font-style:italic;color:var(--accent)}
+
+/* Header */
+header{display:flex;flex-direction:column;gap:14px;padding-bottom:22px;border-bottom:2px solid var(--ink)}
+.eyebrow{font-family:var(--f-mono);font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.meta{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-family:var(--f-mono);font-size:.78rem;padding:4px 10px;border:1px solid var(--line);border-radius:999px;background:var(--card)}
+.lead{font-size:1.08rem}
+
+ul.goals{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+ul.goals li{display:grid;grid-template-columns:22px 1fr;gap:8px}
+ul.goals li::before{content:"✓";color:var(--ok);font-weight:700}
+
+/* analogi tabel */
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+table{border-collapse:collapse;width:100%;font-size:.95rem;min-width:520px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--f-mono);font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
+tr:last-child td{border-bottom:none}
+.note{border-left:3px solid var(--accent);padding:4px 0 4px 14px;color:var(--muted);font-size:.95rem}
+
+/* besaran */
+.qty{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.q{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.q .sym{font-family:var(--f-display);font-size:1.8rem;font-weight:800;line-height:1}
+.q .unit{font-family:var(--f-mono);font-size:.8rem;color:var(--muted)}
+.q p{font-size:.92rem}
+.q.v .sym{color:var(--vplus)} .q.i .sym{color:var(--cur)} .q.r .sym{color:var(--ink)} .q.p .sym{color:var(--ok)}
+
+/* skema */
+.fig{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.fig figcaption{font-size:.88rem;color:var(--muted)}
+.svgbox{overflow-x:auto}
+svg text{font-family:var(--f-mono);fill:var(--ink)}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.legend div{display:flex;align-items:center;gap:8px;font-size:.85rem;min-width:0}
+.legend svg{flex:none}
+
+/* instrumen / widget */
+.panel{background:var(--card);border:1.5px solid var(--ink);border-radius:12px;overflow:hidden}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 16px;background:var(--ink);color:var(--paper);font-family:var(--f-mono);font-size:.78rem;letter-spacing:.08em;text-transform:uppercase}
+.panel-body{padding:16px;display:flex;flex-direction:column;gap:18px}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.ctl{display:flex;flex-direction:column;gap:6px;min-width:0}
+.ctl label{display:flex;justify-content:space-between;font-size:.9rem;font-weight:600}
+.ctl output{font-family:var(--f-mono);font-weight:600}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.readouts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.ro{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--soft);min-width:0}
+.ro .k{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.ro .v{font-family:var(--f-mono);font-size:1.35rem;font-weight:600;font-variant-numeric:tabular-nums}
+.ro .f{font-family:var(--f-mono);font-size:.75rem;color:var(--muted)}
+.pbar{height:10px;border-radius:5px;background:var(--soft);border:1px solid var(--line);overflow:hidden}
+.pbar i{display:block;height:100%;width:0;background:var(--ok);transition:width .2s,background .2s}
+.status{font-size:.92rem;padding:10px 12px;border-radius:8px;border:1px solid var(--line)}
+.status b{font-family:var(--f-mono)}
+.status.ok{border-color:var(--ok)} .status.warn{border-color:var(--warn)} .status.bad{border-color:var(--bad)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.two{display:grid;grid-template-columns:1fr;gap:16px}
+@media (min-width:720px){.two{grid-template-columns:1.35fr 1fr}}
+.two>*{min-width:0}
+
+/* rumus */
+.formula{font-family:var(--f-display);font-size:2rem;font-weight:800;text-align:center;padding:10px;letter-spacing:.02em}
+.tri-tabs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.tri-tabs button,.btn{font:inherit;font-size:.9rem;font-weight:600;padding:7px 14px;border-radius:999px;border:1.5px solid var(--ink);background:var(--card);color:var(--ink);cursor:pointer}
+.tri-tabs button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.steps{counter-reset:s;display:flex;flex-direction:column;gap:14px;margin:0;padding:0;list-style:none}
+.ex{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.ex .calc{font-family:var(--f-mono);font-size:.92rem;background:var(--soft);border-radius:6px;padding:10px 12px;overflow-x:auto;white-space:pre;line-height:1.7}
+
+/* praktik */
+.kit{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:6px 18px;margin:0;padding-left:20px}
+ol.proc{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:12px}
+ol.proc li{padding-left:4px}
+ol.proc li::marker{font-family:var(--f-mono);font-weight:600;color:var(--accent)}
+.safety{border:1.5px solid var(--bad);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.safety strong{color:var(--bad);font-family:var(--f-mono);font-size:.8rem;letter-spacing:.08em;text-transform:uppercase}
+.trouble{display:grid;gap:8px}
+.trouble div{display:grid;grid-template-columns:minmax(0,1fr);gap:2px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+.trouble b{font-size:.92rem}
+.trouble span{font-size:.9rem;color:var(--muted)}
+
+/* kode warna */
+.bands{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+select{font:inherit;font-size:.92rem;padding:7px 8px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);width:100%}
+
+/* kuis */
+.quiz{display:flex;flex-direction:column;gap:16px}
+.qq{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.qq .opts{display:grid;gap:8px}
+.qq button.opt{font:inherit;font-size:.95rem;text-align:left;padding:9px 12px;border-radius:8px;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer}
+.qq button.opt:hover{border-color:var(--ink)}
+.qq button.opt.right{border-color:var(--ok);background:color-mix(in srgb, var(--ok) 16%, var(--card))}
+.qq button.opt.wrong{border-color:var(--bad);background:color-mix(in srgb, var(--bad) 13%, var(--card))}
+.qq .fb{font-size:.92rem;border-left:3px solid var(--line);padding-left:12px}
+.qq .fb.right{border-color:var(--ok)} .qq .fb.wrong{border-color:var(--bad)}
+.score{font-family:var(--f-mono);font-size:.9rem}
+
+.refs{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.refs li{display:grid;grid-template-columns:90px 1fr;gap:10px;font-size:.95rem}
+.refs .t{font-family:var(--f-mono);font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;padding-top:3px}
+nav.pager{display:grid;grid-template-columns:1fr 1fr;gap:12px;border-top:2px solid var(--ink);padding-top:18px}
+nav.pager div{display:flex;flex-direction:column;gap:2px;min-width:0}
+nav.pager div:last-child{text-align:right}
+nav.pager .k{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+
+<!-- ============ PUSTAKA SIMBOL (dipakai ulang di semua halaman) ============ -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <!-- resistor ANSI (zigzag), arah horizontal 80×40, kutub di (0,20) & (80,20) -->
+    <symbol id="sym-res" viewBox="0 0 80 40"><polyline points="0,20 15,20 20,9 28,31 36,9 44,31 52,9 60,31 65,20 80,20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></symbol>
+    <!-- resistor IEC (kotak) -->
+    <symbol id="sym-res-iec" viewBox="0 0 80 40"><path d="M0 20H18M62 20H80" stroke="currentColor" stroke-width="2.4"/><rect x="18" y="12" width="44" height="16" fill="none" stroke="currentColor" stroke-width="2.4"/></symbol>
+    <!-- baterai/sumber DC: pelat panjang = +, pelat pendek = − -->
+    <symbol id="sym-bat" viewBox="0 0 80 40"><path d="M0 20H34M46 20H80" stroke="currentColor" stroke-width="2.4"/><path d="M34 4V36" stroke="currentColor" stroke-width="3"/><path d="M46 12V28" stroke="currentColor" stroke-width="5"/></symbol>
+    <!-- ground -->
+    <symbol id="sym-gnd" viewBox="0 0 80 40"><path d="M40 0V18M24 18H56M30 25H50M36 32H44" stroke="currentColor" stroke-width="2.4" fill="none"/></symbol>
+    <!-- ammeter & voltmeter -->
+    <symbol id="sym-amm" viewBox="0 0 80 40"><path d="M0 20H24M56 20H80" stroke="currentColor" stroke-width="2.4"/><circle cx="40" cy="20" r="16" fill="var(--card)" stroke="currentColor" stroke-width="2.4"/><text x="40" y="26" text-anchor="middle" font-size="17" font-weight="700" fill="currentColor" style="font-family:var(--f-mono)">A</text></symbol>
+    <symbol id="sym-vm" viewBox="0 0 80 40"><path d="M0 20H24M56 20H80" stroke="currentColor" stroke-width="2.4"/><circle cx="40" cy="20" r="16" fill="var(--card)" stroke="currentColor" stroke-width="2.4"/><text x="40" y="26" text-anchor="middle" font-size="17" font-weight="700" fill="currentColor" style="font-family:var(--f-mono)">V</text></symbol>
+  </defs>
+</svg>
+
+<main class="wrap">
+
+<header>
+  <div class="eyebrow">Fase 0 · Fondasi Listrik · Minggu 1 dari 64</div>
+  <h1>Tegangan, Arus, Hambatan &amp; Hukum Ohm</h1>
+  <p class="lead">Empat besaran ini adalah "tipe data primitif" elektronika. Semua rangkaian yang akan Anda bangun, sampai robot berbasis ROS 2 nanti, dihitung dengan keempatnya.</p>
+  <div class="meta">
+    <span class="chip">± 60 menit</span>
+    <span class="chip">teori 25' · praktik 35'</span>
+    <span class="chip">prasyarat: tidak ada</span>
+    <span class="chip">alat: multimeter, baterai, resistor</span>
+  </div>
+</header>
+
+<section>
+  <h2><span class="n">01</span>Tujuan</h2>
+  <ul class="goals">
+    <li>Menjelaskan beda tegangan (V), arus (I), hambatan (R), dan daya (P) beserta satuannya.</li>
+    <li>Menghitung satu besaran dari dua lainnya dengan Hukum Ohm, V = I × R.</li>
+    <li>Mengecek apakah sebuah resistor aman dari sisi daya (rating ¼ W).</li>
+    <li>Memakai multimeter untuk mengukur tegangan baterai dan nilai resistor.</li>
+  </ul>
+</section>
+
+<section>
+  <h2><span class="n">02</span>Analogi dari dunia software</h2>
+  <p>Bayangkan aplikasi Android Anda menarik data dari server. Ada dorongan untuk mengirim data, ada aliran data yang benar-benar lewat, dan ada pembatas yang menahannya.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Listrik</th><th>Padanan di jaringan</th><th>Kenapa mirip</th></tr></thead>
+    <tbody>
+      <tr><td><b style="color:var(--vplus)">Tegangan V</b></td><td>Selisih "tekanan" antara server dan klien</td><td>Selalu diukur <i>antara dua titik</i>, seperti <code>diff</code>. Tidak ada tegangan di satu titik saja.</td></tr>
+      <tr><td><b style="color:var(--cur)">Arus I</b></td><td><i>Throughput</i> (byte per detik)</td><td>Jumlah muatan yang benar-benar lewat per detik.</td></tr>
+      <tr><td><b>Hambatan R</b></td><td><i>Rate limiter</i> / <i>throttling</i></td><td>Makin besar pembatasnya, makin kecil throughput untuk dorongan yang sama.</td></tr>
+      <tr><td><b style="color:var(--ok)">Daya P</b></td><td>Konsumsi baterai HP saat transfer</td><td>Energi per detik yang terpakai. Di resistor, energi ini berubah jadi panas.</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">Jadi: <b>throughput = dorongan ÷ pembatas</b>. Itulah Hukum Ohm, I = V / R. Analogi ini berhenti berlaku di komponen non-linear seperti LED dan transistor; itu materi minggu-minggu berikutnya.</p>
+</section>
+
+<section>
+  <h2><span class="n">03</span>Konsep</h2>
+  <div class="qty">
+    <div class="q v"><span class="sym">V</span><span class="unit">volt (V) · diukur paralel</span><p><em class="term">Voltage</em>, beda potensial. Energi per muatan yang "mendorong" elektron. Baterai AA = 1,5 V.</p></div>
+    <div class="q i"><span class="sym">I</span><span class="unit">ampere (A) · diukur seri</span><p><em class="term">Current</em>, laju aliran muatan. LED biasa butuh ±10–20 mA (0,01–0,02 A).</p></div>
+    <div class="q r"><span class="sym">R</span><span class="unit">ohm (Ω) · diukur tanpa daya</span><p><em class="term">Resistance</em>, seberapa kuat bahan menahan arus. 1 kΩ = 1.000 Ω.</p></div>
+    <div class="q p"><span class="sym">P</span><span class="unit">watt (W)</span><p><em class="term">Power</em>, energi per detik. P = V × I. Resistor kecil umumnya hanya tahan ¼ W.</p></div>
+  </div>
+
+  <p>Arus hanya mengalir kalau ada <em class="term">closed loop</em> (lingkaran tertutup): dari kutub + sumber, lewat beban, kembali ke kutub −. Arah panah arus di skema mengikuti <em class="term">conventional current</em> (arus konvensional), dari + ke −. Elektron sebenarnya bergerak berlawanan, tapi semua rumus dan datasheet memakai arah konvensional.</p>
+
+  <figure class="fig" style="margin:0">
+    <div class="svgbox" id="schem-holder"></div>
+    <figcaption>Rangkaian paling sederhana: sumber V, resistor R, ammeter (A) dipasang <b>seri</b> untuk membaca arus, voltmeter (V) dipasang <b>paralel</b> untuk membaca tegangan di resistor. Titik kuning = arus konvensional; kecepatannya mengikuti nilai I di widget di bawah.</figcaption>
+  </figure>
+
+  <div class="fig">
+    <h3>Legenda simbol</h3>
+    <div class="legend">
+      <div><svg width="64" height="32" style="color:var(--ink)"><use href="#sym-bat" width="64" height="32"/></svg>Baterai / sumber DC (pelat panjang = +)</div>
+      <div><svg width="64" height="32" style="color:var(--ink)"><use href="#sym-res" width="64" height="32"/></svg>Resistor (gaya ANSI)</div>
+      <div><svg width="64" height="32" style="color:var(--ink)"><use href="#sym-res-iec" width="64" height="32"/></svg>Resistor (gaya IEC, sering di Eropa)</div>
+      <div><svg width="64" height="32" style="color:var(--ink)"><use href="#sym-amm" width="64" height="32"/></svg>Ammeter (ukur arus)</div>
+      <div><svg width="64" height="32" style="color:var(--ink)"><use href="#sym-vm" width="64" height="32"/></svg>Voltmeter (ukur tegangan)</div>
+      <div><svg width="64" height="32" style="color:var(--gnd)"><use href="#sym-gnd" width="64" height="32"/></svg>Ground (titik 0 V acuan)</div>
+    </div>
+    <div class="legend" style="font-size:.85rem">
+      <div><span class="dot" style="background:var(--vplus)"></span>Merah = sisi V+</div>
+      <div><span class="dot" style="background:var(--gnd)"></span>Abu = GND / sisi −</div>
+      <div><span class="dot" style="background:var(--sig)"></span>Biru = kabel ukur/sinyal</div>
+      <div><span class="dot" style="background:var(--cur)"></span>Kuning = aliran arus</div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">04</span>Lab interaktif</h2>
+  <div class="panel">
+    <div class="panel-head"><span>Simulator Hukum Ohm</span><span id="ph-state">resistor ¼ W</span></div>
+    <div class="panel-body">
+      <div class="controls">
+        <div class="ctl"><label for="sV">Tegangan sumber <output id="oV">9 V</output></label>
+          <input type="range" id="sV" min="0" max="12" step="0.5" value="9"></div>
+        <div class="ctl"><label for="sR">Resistor (nilai standar E12) <output id="oR">1 kΩ</output></label>
+          <input type="range" id="sR" min="0" max="10" step="1" value="0"></div>
+      </div>
+      <div class="readouts">
+        <div class="ro"><div class="k">Arus I</div><div class="v" id="rI">–</div><div class="f">I = V ÷ R</div></div>
+        <div class="ro"><div class="k">Daya P</div><div class="v" id="rP">–</div><div class="f">P = V × I</div></div>
+        <div class="ro"><div class="k">Beban daya</div><div class="v" id="rPct">–</div><div class="f">dari rating 0,25 W</div></div>
+      </div>
+      <div class="pbar" aria-hidden="true"><i id="pfill"></i></div>
+      <div class="status" id="status"></div>
+      <div class="two">
+        <div>
+          <h3 style="margin-bottom:6px">Grafik V–I</h3>
+          <div class="svgbox" id="graph-holder"></div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <h3>Coba ini</h3>
+          <p style="font-size:.93rem">1. Tahan R = 1 kΩ, geser V dari 0 ke 12 V. Arus naik <b>lurus</b>; itulah arti "linear".</p>
+          <p style="font-size:.93rem">2. Tahan V = 9 V, ubah R. Garis di grafik makin landai saat R membesar: kemiringannya = 1/R.</p>
+          <p style="font-size:.93rem">3. Cari kombinasi yang membuat bar daya merah. Itu resistor yang akan panas dan bisa terbakar.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">05</span>Rumus &amp; contoh hitungan</h2>
+  <div class="fig">
+    <div class="tri-tabs" role="group" aria-label="Pilih besaran yang dicari">
+      <button type="button" data-f="V" aria-pressed="true">Cari V</button>
+      <button type="button" data-f="I" aria-pressed="false">Cari I</button>
+      <button type="button" data-f="R" aria-pressed="false">Cari R</button>
+    </div>
+    <div class="formula" id="formula">V = I × R</div>
+    <p class="muted" style="text-align:center;margin:0 auto;font-size:.9rem" id="formula-note">Tutup huruf yang dicari di segitiga Ohm; sisa dua huruf menunjukkan operasinya.</p>
+    <div class="svgbox" style="display:flex;justify-content:center">
+      <svg viewBox="0 0 220 150" width="220" height="150" role="img" aria-label="Segitiga Ohm">
+        <path d="M110 10 L205 140 L15 140 Z" fill="none" stroke="var(--ink)" stroke-width="2.4"/>
+        <path d="M55 86 H165 M110 86 V140" stroke="var(--ink)" stroke-width="2"/>
+        <text id="tV" x="110" y="70" text-anchor="middle" font-size="26" font-weight="700" style="fill:var(--vplus)">V</text>
+        <text id="tI" x="74" y="126" text-anchor="middle" font-size="24" font-weight="700" style="fill:var(--cur)">I</text>
+        <text id="tR" x="146" y="126" text-anchor="middle" font-size="24" font-weight="700">R</text>
+      </svg>
+    </div>
+  </div>
+
+  <div class="ex">
+    <h3>Contoh 1 · Arus dari baterai 9 V ke resistor 1 kΩ</h3>
+    <div class="calc">Diketahui : V = 9 V, R = 1 kΩ = 1.000 Ω
+Dicari    : I
+I = V ÷ R = 9 ÷ 1.000 = 0,009 A = 9 mA
+P = V × I = 9 × 0,009 = 0,081 W = 81 mW   → aman (&lt; 250 mW)</div>
+  </div>
+  <div class="ex">
+    <h3>Contoh 2 · Resistor berapa supaya arus 20 mA dari 5 V?</h3>
+    <div class="calc">Diketahui : V = 5 V (pin Arduino), I = 20 mA = 0,02 A
+R = V ÷ I = 5 ÷ 0,02 = 250 Ω
+Nilai standar terdekat di atasnya: 270 Ω  → I = 5 ÷ 270 ≈ 18,5 mA</div>
+    <p class="muted" style="font-size:.9rem">Kebiasaan aman: bulatkan resistor <b>ke atas</b>, supaya arus sedikit lebih kecil dari batas, bukan lebih besar.</p>
+  </div>
+  <div class="ex">
+    <h3>Contoh 3 · Tiga bentuk rumus daya</h3>
+    <div class="calc">P = V × I        (kalau tahu V dan I)
+P = I² × R       (substitusi V = I×R)
+P = V² ÷ R       (substitusi I = V÷R)
+
+Cek: 12 V ke 220 Ω → P = 12² ÷ 220 = 144 ÷ 220 ≈ 0,65 W
+→ melebihi resistor ¼ W! Coba kombinasi ini di lab interaktif.</div>
+  </div>
+  <p class="note">Satuan yang sering muncul: 1 mA = 0,001 A · 1 kΩ = 1.000 Ω · 1 MΩ = 1.000.000 Ω · 1 mW = 0,001 W. Trik cepat: <b>volt ÷ kΩ = mA</b> (9 V ÷ 1 kΩ = 9 mA).</p>
+</section>
+
+<section>
+  <h2><span class="n">06</span>Praktik: kenalan dengan multimeter</h2>
+  <p>Targetnya sederhana: mengukur tegangan dua baterai dan nilai tiga resistor, lalu membandingkannya dengan prediksi Anda. Jangan memakai listrik PLN/AC sama sekali di fase ini.</p>
+  <h3>Komponen</h3>
+  <ul class="kit">
+    <li>Multimeter digital</li>
+    <li>Baterai AA 1,5 V (baru &amp; bekas bila ada)</li>
+    <li>Baterai 9 V</li>
+    <li>Resistor 220 Ω, 1 kΩ, 10 kΩ</li>
+    <li>Kertas untuk tabel hasil</li>
+    <li>(Opsional) breadboard + jumper</li>
+  </ul>
+
+  <h3>Langkah</h3>
+  <ol class="proc">
+    <li><b>Kenali multimeter.</b> Cari 3 jack: <code>COM</code> (probe hitam, selalu di sini), <code>VΩmA</code> (probe merah untuk sebagian besar pengukuran), dan <code>10A</code> (arus besar, jangan dipakai dulu). Di selector, cari simbol <code>V⎓</code> (DC volt), <code>V~</code> (AC, tidak kita pakai), <code>Ω</code>, dan <code>A</code>.</li>
+    <li><b>Ukur baterai AA.</b> Selector ke <code>V⎓</code> rentang 20 V (atau auto). Probe merah ke +, hitam ke −. Harapan: 1,5–1,6 V untuk baterai baru, di bawah ±1,3 V berarti hampir habis. Kalau muncul tanda minus, probe Anda terbalik; tidak berbahaya.</li>
+    <li><b>Ukur baterai 9 V</b> dengan cara yang sama. Harapan: 9–9,6 V.</li>
+    <li><b>Baca kode warna resistor</b> memakai dekoder di bawah, tulis prediksinya.</li>
+    <li><b>Ukur resistor.</b> Selector ke <code>Ω</code>. Tempelkan probe ke kedua kaki resistor yang <i>tidak</i> terhubung ke apa pun. Jangan pegang kedua kaki dengan dua tangan: tubuh Anda ikut terukur sebagai hambatan paralel.</li>
+    <li><b>Bandingkan.</b> Hitung selisih: (ukur − tertulis) ÷ tertulis × 100%. Untuk resistor ±5%, selisih di bawah 5% berarti normal.</li>
+    <li><b>Tantangan (opsional):</b> rangkai 9 V → 1 kΩ, lalu ukur tegangan di resistor (paralel). Seharusnya hampir sama dengan tegangan baterai. Prediksi arusnya pakai Hukum Ohm: ±9 mA.</li>
+  </ol>
+
+  <div class="fig">
+    <h3>Dekoder kode warna (resistor 4 gelang)</h3>
+    <div class="svgbox" style="display:flex;justify-content:center">
+      <svg viewBox="0 0 320 90" width="320" height="90" role="img" aria-label="Resistor dengan gelang warna">
+        <path d="M0 45H60M260 45H320" stroke="var(--gnd)" stroke-width="4"/>
+        <rect x="60" y="20" width="200" height="50" rx="22" fill="var(--resbody)" stroke="var(--ink)" stroke-width="1.5"/>
+        <rect id="b1" x="88" y="20" width="14" height="50"/>
+        <rect id="b2" x="118" y="20" width="14" height="50"/>
+        <rect id="b3" x="148" y="20" width="14" height="50"/>
+        <rect id="b4" x="214" y="20" width="14" height="50"/>
+      </svg>
+    </div>
+    <div class="bands">
+      <div class="ctl"><label for="c1">Gelang 1 (digit)</label><select id="c1"></select></div>
+      <div class="ctl"><label for="c2">Gelang 2 (digit)</label><select id="c2"></select></div>
+      <div class="ctl"><label for="c3">Gelang 3 (pengali)</label><select id="c3"></select></div>
+      <div class="ctl"><label for="c4">Gelang 4 (toleransi)</label><select id="c4"></select></div>
+    </div>
+    <div class="ro"><div class="k">Nilai</div><div class="v" id="cval">–</div><div class="f" id="crange">–</div></div>
+    <p class="muted" style="font-size:.88rem">Arah baca: gelang toleransi (emas/perak) di sebelah kanan, karena posisinya agak terpisah dari tiga gelang lain.</p>
+  </div>
+
+  <div class="fig">
+    <h3>Tabel hasil yang diharapkan</h3>
+    <div class="tbl"><table>
+      <thead><tr><th>Yang diukur</th><th>Prediksi</th><th>Rentang wajar</th><th>Hasil Anda</th></tr></thead>
+      <tbody>
+        <tr><td>Baterai AA</td><td>1,5 V</td><td>1,3 – 1,65 V</td><td></td></tr>
+        <tr><td>Baterai 9 V</td><td>9 V</td><td>8,0 – 9,6 V</td><td></td></tr>
+        <tr><td>Merah-merah-coklat-emas</td><td>220 Ω</td><td>209 – 231 Ω</td><td></td></tr>
+        <tr><td>Coklat-hitam-merah-emas</td><td>1 kΩ</td><td>950 – 1.050 Ω</td><td></td></tr>
+        <tr><td>Coklat-hitam-oranye-emas</td><td>10 kΩ</td><td>9,5 – 10,5 kΩ</td><td></td></tr>
+      </tbody>
+    </table></div>
+  </div>
+
+  <div class="safety">
+    <strong>Keamanan</strong>
+    <p>Jangan pernah menempelkan probe ke kutub baterai saat selector di posisi <code>A</code>/<code>mA</code> atau probe merah di jack <code>10A</code>. Ammeter berhambatan hampir nol, jadi itu sama dengan korsleting: sekring multimeter putus dan baterai 9 V jadi panas. Mengukur Ω juga hanya boleh pada komponen yang tidak dialiri listrik.</p>
+  </div>
+
+  <h3>Troubleshooting umum</h3>
+  <div class="trouble">
+    <div><b>Layar menampilkan "1" atau "OL"</b><span>Nilai di luar rentang (overload). Naikkan rentang, atau probe belum menempel dengan baik.</span></div>
+    <div><b>Nilai resistor meleset jauh</b><span>Jari menyentuh kedua kaki, resistor masih tertancap di rangkaian, atau gelang terbaca terbalik.</span></div>
+    <div><b>Angka tegangan negatif</b><span>Probe merah dan hitam tertukar. Nilainya tetap benar, tandanya saja yang terbalik.</span></div>
+    <div><b>Angka berubah-ubah saat mengukur Ω</b><span>Kontak probe goyang. Jepit kaki resistor di breadboard lalu tempelkan probe ke kaki yang menonjol.</span></div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">07</span>Cek pemahaman</h2>
+  <div class="quiz" id="quiz"></div>
+  <div class="score" id="score">Skor: 0 / 5</div>
+</section>
+
+<section>
+  <h2><span class="n">08</span>Referensi</h2>
+  <ul class="refs">
+    <li><span class="t">Bacaan</span><span><a href="https://www.allaboutcircuits.com/textbook/direct-current/" target="_blank" rel="noopener">All About Circuits — Vol. 1 "DC", Bab 1–2</a>. Teks gratis; Bab 2 khusus Hukum Ohm dan daya.</span></li>
+    <li><span class="t">Video</span><span><a href="https://www.youtube.com/results?search_query=The+Engineering+Mindset+Volts+Amps+Watts+Explained" target="_blank" rel="noopener">The Engineering Mindset — "Volts, Amps, and Watts Explained"</a>. Animasi singkat untuk konsep V, I, P.</span></li>
+    <li><span class="t">Simulator</span><span><a href="https://www.falstad.com/circuit/" target="_blank" rel="noopener">Falstad Circuit Simulator</a>. Coba susun baterai + resistor dan lihat animasi arusnya.</span></li>
+    <li><span class="t">Simulator</span><span><a href="https://www.tinkercad.com/circuits" target="_blank" rel="noopener">Tinkercad Circuits</a>. Ada multimeter virtual; latihan pasang probe sebelum pakai alat sungguhan.</span></li>
+    <li><span class="t">Komunitas</span><span><a href="https://www.reddit.com/r/AskElectronics/" target="_blank" rel="noopener">r/AskElectronics</a>. Tempat bertanya saat hasil ukur aneh.</span></li>
+  </ul>
+</section>
+
+<nav class="pager" aria-label="Navigasi materi">
+  <div><span class="k">← Sebelumnya</span><span class="muted">Ini materi pertama</span></div>
+  <div><span class="k">Berikutnya →</span><span>Minggu 2 · Kirchhoff, seri &amp; paralel</span></div>
+</nav>
+</main>
+
+<script>
+(function(){
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const nf = (n, d=2) => n.toLocaleString('id-ID',{maximumFractionDigits:d});
+  const fmtR = r => r>=1000 ? nf(r/1000,1)+' kΩ' : nf(r,0)+' Ω';
+  const fmtI = a => a===0 ? '0 mA' : a<1e-3 ? nf(a*1e6,0)+' µA' : a<1 ? nf(a*1e3, a<0.01?2:1)+' mA' : nf(a,2)+' A';
+  const fmtP = w => w<1 ? nf(w*1000, w<0.01?2:0)+' mW' : nf(w,2)+' W';
+
+  // E12 dari 47 Ω sampai 10 kΩ, default 1 kΩ
+  const E12=[1,1.2,1.5,1.8,2.2,2.7,3.3,3.9,4.7,5.6,6.8,8.2];
+  const RS=[]; [10,100,1000].forEach(d=>E12.forEach(m=>{const v=Math.round(m*d); if(v>=47) RS.push(v);})); RS.push(10000);
+  const sV=document.getElementById('sV'), sR=document.getElementById('sR');
+  sR.max=RS.length-1; sR.value=RS.indexOf(1000);
+
+  /* ---------- skema utama ---------- */
+  const schem = `
+  <svg viewBox="0 0 600 290" width="600" height="290" role="img" aria-label="Skema baterai, ammeter, resistor, dan voltmeter">
+    <!-- sisi V+ (merah) -->
+    <path d="M80 110V60H230M310 60H440V100" fill="none" stroke="var(--vplus)" stroke-width="2.6"/>
+    <!-- sisi GND (abu) -->
+    <path d="M440 180V240H80V190" fill="none" stroke="var(--gnd)" stroke-width="2.6"/>
+    <use href="#sym-bat" width="80" height="40" transform="translate(100,110) rotate(90)" style="color:var(--ink)"/>
+    <use href="#sym-amm" x="230" y="40" width="80" height="40" style="color:var(--ink)"/>
+    <use href="#sym-res" width="80" height="40" transform="translate(460,100) rotate(90)" style="color:var(--ink)"/>
+    <!-- voltmeter paralel (kabel ukur biru) -->
+    <path d="M440 80H530V100M530 180V200H440" fill="none" stroke="var(--sig)" stroke-width="2" stroke-dasharray="5 4"/>
+    <use href="#sym-vm" width="80" height="40" transform="translate(550,100) rotate(90)" style="color:var(--sig)"/>
+    <circle cx="440" cy="80" r="4" fill="var(--sig)"/><circle cx="440" cy="200" r="4" fill="var(--sig)"/>
+    <!-- label -->
+    <text x="48" y="145" font-size="16" font-weight="700" style="fill:var(--vplus)">+</text>
+    <text x="50" y="168" font-size="18" font-weight="700" style="fill:var(--gnd)">−</text>
+    <text id="lV" x="118" y="155" font-size="15" font-weight="600">9 V</text>
+    <text id="lR" x="410" y="145" font-size="15" font-weight="600" text-anchor="end">1 kΩ</text>
+    <text id="lA" x="270" y="30" font-size="14" text-anchor="middle" style="fill:var(--cur)">9 mA</text>
+    <text id="lVm" x="530" y="222" font-size="13" text-anchor="middle" style="fill:var(--sig)">9 V</text>
+    <text x="270" y="275" font-size="12" text-anchor="middle" style="fill:var(--muted)">arus konvensional: + → beban → −</text>
+    <path id="loop" d="M80 110V60H440V240H80V110" fill="none" stroke="none"/>
+    <g id="dots"></g>
+  </svg>`;
+  document.getElementById('schem-holder').innerHTML = schem;
+  const loop=document.getElementById('loop'), L=loop.getTotalLength(), dotsG=document.getElementById('dots');
+  const N=14, dots=[];
+  for(let k=0;k<N;k++){const c=document.createElementNS('http://www.w3.org/2000/svg','circle'); c.setAttribute('r','4.5'); c.setAttribute('fill','var(--cur)'); dotsG.appendChild(c); dots.push(c);}
+  let offset=0, speed=0, last=null;
+  function placeDots(){ dots.forEach((c,k)=>{ const p=loop.getPointAtLength(((k/N)*L+offset)%L); c.setAttribute('cx',p.x); c.setAttribute('cy',p.y); c.style.opacity = speed>0||reduce ? 1 : 0.25; }); }
+  function tick(t){ if(last!==null){ offset=(offset+speed*(t-last)/1000)%L; } last=t; placeDots(); requestAnimationFrame(tick); }
+
+  /* ---------- grafik V–I ---------- */
+  const G={w:340,h:230,l:46,r:12,t:12,b:36,vmax:12,imax:50}; // imax dalam mA
+  const gx=v=>G.l+(v/G.vmax)*(G.w-G.l-G.r), gy=i=>G.h-G.b-(i/G.imax)*(G.h-G.t-G.b);
+  let gs=`<svg viewBox="0 0 ${G.w} ${G.h}" width="100%" style="max-width:${G.w}px" role="img" aria-label="Grafik arus terhadap tegangan">`;
+  for(let v=0;v<=12;v+=3){gs+=`<path d="M${gx(v)} ${gy(0)}V${gy(G.imax)}" stroke="var(--line)"/><text x="${gx(v)}" y="${G.h-G.b+16}" font-size="11" text-anchor="middle">${v}</text>`;}
+  for(let i=0;i<=50;i+=10){gs+=`<path d="M${gx(0)} ${gy(i)}H${gx(12)}" stroke="var(--line)"/><text x="${G.l-6}" y="${gy(i)+4}" font-size="11" text-anchor="end">${i}</text>`;}
+  gs+=`<text x="${(G.l+G.w-G.r)/2}" y="${G.h-4}" font-size="11" text-anchor="middle" style="fill:var(--muted)">V (volt)</text>`;
+  gs+=`<text x="12" y="${(G.t+G.h-G.b)/2}" font-size="11" text-anchor="middle" transform="rotate(-90 12 ${(G.t+G.h-G.b)/2})" style="fill:var(--muted)">I (mA)</text>`;
+  [220,1000].forEach(r=>{const vEnd=Math.min(12,G.imax*r/1000); gs+=`<path d="M${gx(0)} ${gy(0)}L${gx(vEnd)} ${gy(vEnd/r*1000)}" stroke="var(--muted)" stroke-dasharray="3 4" fill="none"/><text x="${gx(vEnd)-4}" y="${gy(vEnd/r*1000)+(r===220?14:-6)}" font-size="10" text-anchor="end" style="fill:var(--muted)">${fmtR(r)}</text>`;});
+  gs+=`<path id="gline" stroke="var(--accent)" stroke-width="2.6" fill="none"/><circle id="gpt" r="6" fill="var(--cur)" stroke="var(--card)" stroke-width="2"/><text id="gclip" x="${gx(12)}" y="${G.t+12}" font-size="11" text-anchor="end" style="fill:var(--bad)"></text></svg>`;
+  document.getElementById('graph-holder').innerHTML=gs;
+
+  const $=id=>document.getElementById(id);
+  function update(){
+    const V=parseFloat(sV.value), R=RS[+sR.value], I=V/R, P=V*I, pct=P/0.25*100;
+    $('oV').textContent=nf(V,1)+' V'; $('oR').textContent=fmtR(R);
+    $('rI').textContent=fmtI(I); $('rP').textContent=fmtP(P); $('rPct').textContent=nf(pct,0)+'%';
+    $('lV').textContent=nf(V,1)+' V'; $('lR').textContent=fmtR(R); $('lA').textContent=fmtI(I); $('lVm').textContent=nf(V,1)+' V';
+    const fill=$('pfill'); fill.style.width=Math.min(100,pct)+'%';
+    const st=$('status'); let cls,msg,col;
+    if(V===0){cls='ok';col='var(--gnd)';msg='Tanpa tegangan, tidak ada dorongan, jadi arus <b>0</b>. Rangkaian tertutup saja tidak cukup.';}
+    else if(pct<=50){cls='ok';col='var(--ok)';msg=`Aman. Resistor hanya memikul <b>${nf(pct,0)}%</b> dari rating ¼ W, hampir tidak terasa hangat.`;}
+    else if(pct<=100){cls='warn';col='var(--warn)';msg=`Mepet. <b>${fmtP(P)}</b> masih di bawah 250 mW, tapi resistor akan terasa hangat. Aturan praktis: pakai paling banyak 50% rating.`;}
+    else {cls='bad';col='var(--bad)';msg=`Bahaya: <b>${fmtP(P)}</b> melebihi ¼ W sebanyak ${nf(P/0.25,1)}×. Resistor akan panas berlebih dan bisa terbakar. Naikkan R, turunkan V, atau pakai resistor berating daya lebih besar.`;}
+    st.className='status '+cls; st.innerHTML=msg; fill.style.background=col;
+    $('ph-state').textContent = cls==='bad' ? 'overload!' : 'resistor ¼ W';
+    // grafik
+    const ImA=I*1000, vEnd=Math.min(12, G.imax*R/1000);
+    $('gline').setAttribute('d',`M${gx(0)} ${gy(0)}L${gx(vEnd)} ${gy(vEnd/R*1000)}`);
+    const clipped=ImA>G.imax; $('gpt').setAttribute('cx',gx(clipped?vEnd:V)); $('gpt').setAttribute('cy',gy(Math.min(ImA,G.imax)));
+    $('gpt').setAttribute('fill', clipped?'var(--bad)':'var(--cur)');
+    $('gclip').textContent = clipped ? `↑ ${fmtI(I)} (di luar grafik)` : '';
+    // kecepatan titik: log supaya µA tetap terlihat bergerak dan A tidak terlalu liar
+    speed = I<=0 ? 0 : Math.max(8, Math.min(320, 60*Math.log10(1+ImA)*1.6));
+    if(reduce) placeDots();
+  }
+  sV.addEventListener('input',update); sR.addEventListener('input',update);
+  update(); placeDots(); if(!reduce) requestAnimationFrame(tick);
+
+  /* ---------- segitiga Ohm ---------- */
+  const F={V:['V = I × R','Tutup V: tersisa I dan R berdampingan, artinya dikali.'],
+           I:['I = V ÷ R','Tutup I: V di atas R, artinya dibagi.'],
+           R:['R = V ÷ I','Tutup R: V di atas I, artinya dibagi.']};
+  document.querySelectorAll('.tri-tabs button').forEach(b=>b.addEventListener('click',()=>{
+    document.querySelectorAll('.tri-tabs button').forEach(x=>x.setAttribute('aria-pressed', x===b));
+    const k=b.dataset.f; $('formula').textContent=F[k][0]; $('formula-note').textContent=F[k][1];
+    ['V','I','R'].forEach(x=>$('t'+x).style.opacity = x===k ? .2 : 1);
+  }));
+  $('tV').style.opacity=.2;
+
+  /* ---------- kode warna ---------- */
+  const COL=[['hitam','#1b1b1b'],['coklat','#7a4520'],['merah','#d22b2b'],['oranye','#f07c13'],['kuning','#f2d21b'],['hijau','#2e9e48'],['biru','#2c63d6'],['ungu','#8340c4'],['abu-abu','#8a8a8a'],['putih','#f6f6f6']];
+  const MUL=COL.map((c,i)=>[c[0],c[1],Math.pow(10,i)]).slice(0,7).concat([['emas','#c9a227',0.1],['perak','#b8bcc2',0.01]]);
+  const TOL=[['coklat','#7a4520',1],['merah','#d22b2b',2],['emas','#c9a227',5],['perak','#b8bcc2',10]];
+  const fill=(sel,arr,lab,def)=>{arr.forEach((c,i)=>{const o=document.createElement('option');o.value=i;o.textContent=lab(c,i);sel.appendChild(o)}); sel.value=def;};
+  fill($('c1'),COL,(c,i)=>`${c[0]} · ${i}`,1);
+  fill($('c2'),COL,(c,i)=>`${c[0]} · ${i}`,0);
+  fill($('c3'),MUL,c=>`${c[0]} · ×${c[2]<1?nf(c[2],2):nf(c[2],0)}`,2);
+  fill($('c4'),TOL,c=>`${c[0]} · ±${c[2]}%`,2);
+  function band(){
+    const d1=+$('c1').value,d2=+$('c2').value,m=MUL[+$('c3').value],t=TOL[+$('c4').value];
+    $('b1').setAttribute('fill',COL[d1][1]); $('b2').setAttribute('fill',COL[d2][1]); $('b3').setAttribute('fill',m[1]); $('b4').setAttribute('fill',t[1]);
+    const R=(d1*10+d2)*m[2];
+    const f=r=> r>=1e6 ? nf(r/1e6,2)+' MΩ' : r>=1000 ? nf(r/1000,2)+' kΩ' : nf(r,2)+' Ω';
+    $('cval').textContent=f(R)+'  ±'+t[2]+'%';
+    $('crange').textContent=`rentang wajar: ${f(R*(1-t[2]/100))} – ${f(R*(1+t[2]/100))}`;
+  }
+  ['c1','c2','c3','c4'].forEach(id=>$(id).addEventListener('change',band)); band();
+
+  /* ---------- kuis ---------- */
+  const QZ=[
+    {q:'Baterai 9 V dihubungkan ke resistor 450 Ω. Berapa arusnya?',o:['2 mA','20 mA','200 mA','4.050 mA'],a:1,
+     e:'I = V ÷ R = 9 ÷ 450 = 0,02 A = 20 mA. Trik cepat: 9 V ÷ 0,45 kΩ = 20 mA.'},
+    {q:'Tegangan tetap, resistor diganti dengan nilai dua kali lebih besar. Arusnya…',o:['Dua kali lebih besar','Tetap','Menjadi setengah','Menjadi seperempat'],a:2,
+     e:'I = V ÷ R. R dua kali lipat di penyebut, jadi I tinggal setengah. Di grafik V–I, garisnya makin landai.'},
+    {q:'Bagaimana memasang multimeter untuk mengukur ARUS yang lewat sebuah resistor?',o:['Paralel dengan resistor','Seri, rangkaian diputus lalu multimeter disisipkan','Probe ke kedua kutub baterai','Seri atau paralel sama saja'],a:1,
+     e:'Arus harus mengalir melewati alat ukur, jadi ammeter dipasang seri. Memasangnya paralel ke sumber = korsleting.'},
+    {q:'Resistor 100 Ω dialiri arus 50 mA. Berapa daya yang dibuang jadi panas?',o:['5 mW','50 mW','250 mW','5 W'],a:2,
+     e:'P = I² × R = 0,05² × 100 = 0,0025 × 100 = 0,25 W = 250 mW. Tepat di batas resistor ¼ W, sebaiknya pakai resistor ½ W.'},
+    {q:'Resistor bergelang coklat–hitam–merah–emas bernilai…',o:['102 Ω ±5%','1 kΩ ±5%','10 kΩ ±5%','120 Ω ±5%'],a:1,
+     e:'Coklat = 1, hitam = 0, merah = pengali ×100 → 10 × 100 = 1.000 Ω = 1 kΩ. Emas = toleransi ±5%.'}
+  ];
+  const qz=$('quiz'); let score=0;
+  QZ.forEach((it,qi)=>{
+    const box=document.createElement('div'); box.className='qq';
+    box.innerHTML=`<b>${qi+1}. ${it.q}</b><div class="opts"></div><div class="fb" hidden></div>`;
+    const opts=box.querySelector('.opts'), fb=box.querySelector('.fb'); let done=false;
+    it.o.forEach((t,oi)=>{const b=document.createElement('button'); b.type='button'; b.className='opt'; b.id=`q${qi}o${oi}`; b.textContent=t;
+      b.addEventListener('click',()=>{
+        if(done) return; done=true; const ok=oi===it.a;
+        b.classList.add(ok?'right':'wrong'); if(!ok) opts.children[it.a].classList.add('right');
+        fb.hidden=false; fb.className='fb '+(ok?'right':'wrong');
+        fb.innerHTML=(ok?'<b style="color:var(--ok)">Tepat.</b> ':'<b style="color:var(--bad)">Belum tepat.</b> ')+it.e;
+        if(ok) score++; $('score').textContent=`Skor: ${score} / ${QZ.length}`;
+      }); opts.appendChild(b);});
+    qz.appendChild(box);
+  });
+})();
+</script>
+
+</body></html>

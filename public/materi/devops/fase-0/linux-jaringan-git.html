@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fase 0 · Linux, Jaringan, Git</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: mentor yang tenang dan praktis, seperti buku catatan teknisi.
+   IDEA: skema perjalanan request dari laptop ke proses di server, seperti skema elektronika.
+   PICTURE: jalur laptop → DNS → firewall → port → proses, yang bisa "diputus" di simulasi.
+   COLOUR and TYPE: putih bersih, warna kategori dari tabel simbol; Figtree + JetBrains Mono.
+   LAYOUT: pita penuh per bagian, konten maks 1100px, menumpuk satu kolom di bawah 600px. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e1116);--bg2:light-dark(#f4f6f8,#161b22);--line:light-dark(#dde2e8,#2a313c);
+--ink:light-dark(#141a21,#e8ecf1);--mute:light-dark(#5a6573,#9aa5b3);
+--c-gray:light-dark(#5b6878,#9aa7b8);--c-orange:light-dark(#d9530b,#fb8a3c);--c-green:light-dark(#14883d,#3fcf72);
+--c-yellow:light-dark(#a67400,#f2c14e);--c-red:light-dark(#d02525,#ff6b6b);--c-purple:light-dark(#6d3ae0,#a98bff);
+--c-blue:light-dark(#1f5fe0,#6b9bff);--term:#0b0f14;--termink:#d5e1ee}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Figtree,system-ui,sans-serif;overflow-x:clip}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.band.alt{background:var(--bg2)}
+.wrap{max-width:1100px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:.2em 0 .35em;font-weight:800;text-wrap:balance}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.15;margin:0 0 .5em;font-weight:800;text-wrap:balance}
+h3{font-size:19px;margin:0 0 .3em;font-weight:800}
+p{margin:.4em 0 .9em;max-width:70ch}
+code,pre,.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.9em}
+code{background:var(--bg2);border:1px solid var(--line);border-radius:5px;padding:.05em .35em;overflow-wrap:anywhere}
+pre,.scroll{overflow-x:auto}
+.ic{width:1.25em;height:1.25em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none;vertical-align:-.25em}
+.k-gray{--c:var(--c-gray)}.k-orange{--c:var(--c-orange)}.k-green{--c:var(--c-green)}.k-yellow{--c:var(--c-yellow)}.k-red{--c:var(--c-red)}.k-purple{--c:var(--c-purple)}.k-blue{--c:var(--c-blue)}
+.chip{display:inline-flex;align-items:center;gap:.4em;padding:.25em .65em;border-radius:999px;color:var(--c);background:color-mix(in srgb,var(--c) 12%,transparent);font-weight:600;font-size:14px;white-space:nowrap}
+.crumb{display:flex;flex-wrap:wrap;gap:8px;align-items:center;color:var(--mute);font-weight:600}
+.lead{font-size:18px}
+.toc{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg)}
+.toc a{flex:none;color:var(--ink);text-decoration:none;padding:6px 12px;border-radius:8px;font-size:14px;font-weight:600;border:1px solid var(--line)}
+.toc a:hover,.toc a:focus-visible{border-color:var(--c-blue)}
+@media(min-width:900px){.toc{position:sticky;top:0;z-index:5}}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+/* diagram */
+.map{display:grid;grid-template-columns:minmax(0,1fr) 60px minmax(0,1.6fr);gap:0;align-items:stretch;margin-top:18px}
+.node{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border:2px solid color-mix(in srgb,var(--c) 55%,transparent);border-radius:12px;background:color-mix(in srgb,var(--c) 7%,var(--bg))}
+.node .ic{color:var(--c);width:26px;height:26px}
+.node b{display:block;line-height:1.2}.node small{color:var(--mute);font-size:13.5px;line-height:1.35;display:block}
+.col{display:flex;flex-direction:column;gap:10px}
+.box{border:2px dashed var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.box>.ttl{display:flex;align-items:center;gap:8px;font-weight:800;color:var(--c)}
+.wire{position:relative}.wire::before{content:"";position:absolute;left:6px;right:6px;top:50%;border-top:3px solid var(--c-yellow)}
+.wire::after{content:"";position:absolute;right:2px;top:calc(50% - 7px);border:7px solid transparent;border-left-color:var(--c-yellow);border-right:0}
+.wire span{position:absolute;top:calc(50% - 28px);left:0;right:0;text-align:center;font-size:12.5px;color:var(--mute);font-weight:600}
+.stack2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(max-width:700px){.map{grid-template-columns:minmax(0,1fr)}.wire{height:44px}.wire::before{left:50%;right:auto;top:4px;bottom:8px;border-top:0;border-left:3px solid var(--c-yellow)}.wire::after{left:calc(50% - 6px);right:auto;top:auto;bottom:0;border:7px solid transparent;border-top-color:var(--c-yellow);border-bottom:0}.wire span{top:12px;left:calc(50% + 12px);text-align:left}.stack2{grid-template-columns:minmax(0,1fr)}}
+/* simulator */
+.sim{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:16px}
+@media(max-width:860px){.sim{grid-template-columns:minmax(0,1fr)}}
+.card{border:1px solid var(--line);border-radius:14px;background:var(--bg);padding:16px}
+.path{display:flex;gap:4px;align-items:center;margin:6px 0 12px}
+.hop{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 6px;border-radius:10px;border:2px solid color-mix(in srgb,var(--c) 50%,transparent);flex:1 1 0;min-width:52px;text-align:center;font-size:12.5px;font-weight:600;line-height:1.2;position:relative;transition:opacity .3s,transform .3s}
+.hop .ic{color:var(--c);width:24px;height:24px}
+.hop.off{opacity:.35}.hop.bad{border-color:var(--c-red);background:color-mix(in srgb,var(--c-red) 10%,transparent)}
+.hop.bad::after{content:"✕";position:absolute;top:-9px;right:-7px;background:var(--c-red);color:#fff;border-radius:50%;width:20px;height:20px;font-size:12px;line-height:20px}
+.hop.ok{background:color-mix(in srgb,var(--c-green) 9%,transparent)}
+.arr{color:var(--mute);font-weight:800}
+.status{padding:10px 12px;border-radius:10px;font-weight:600;background:color-mix(in srgb,var(--c) 10%,transparent);color:var(--ink);border-left:4px solid var(--c)}
+.toggles{display:grid;gap:8px;margin-top:12px}
+.tg{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 10px;border:1px solid var(--line);border-radius:10px;min-height:48px}
+.tg label{display:flex;gap:8px;align-items:center;cursor:pointer;flex:1}
+.tg .ic{color:var(--c)}
+.sw{appearance:none;width:46px;height:26px;border-radius:999px;background:var(--line);position:relative;cursor:pointer;flex:none;transition:background .2s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .2s}
+.sw:checked{background:var(--c-green)}.sw:checked::after{left:23px}
+.sw:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--c-blue);outline-offset:2px}
+button{font:inherit;font-weight:600;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button.pri{background:var(--c-blue);border-color:var(--c-blue);color:#fff}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.term{background:var(--term);color:var(--termink);border-radius:12px;overflow:hidden;border:1px solid #222b36}
+.term .bar{display:flex;gap:6px;align-items:center;padding:8px 12px;background:#151c25;font-size:13px;color:#8fa1b5}
+.term .dot{width:10px;height:10px;border-radius:50%;background:#3a4656}
+.cmds{display:flex;flex-wrap:wrap;gap:6px;padding:10px 12px;border-bottom:1px solid #222b36}
+.cmds button{background:#151c25;border-color:#2a3644;color:#d5e1ee;font-family:"JetBrains Mono",monospace;font-size:13px;min-height:40px;padding:6px 10px}
+.cmds button[aria-pressed=true]{border-color:#6b9bff;background:#1b2a44}
+.out{margin:0;padding:12px 14px;min-height:220px;font-size:13.5px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.out .p{color:#7ee2a8}.out .e{color:#ff8a8a}.out .w{color:#f2c14e}.out .m{color:#8fa1b5}
+.hint{font-size:14.5px;color:var(--mute);margin-top:10px}
+/* chmod */
+.perm{display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr));gap:6px;align-items:center;max-width:460px}
+.perm .h{font-size:13px;color:var(--mute);font-weight:600;text-align:center}
+.perm label{display:flex;justify-content:center;align-items:center;min-height:44px;border:1px solid var(--line);border-radius:8px;cursor:pointer;font-family:"JetBrains Mono",monospace}
+.perm input{width:18px;height:18px;margin-right:6px}
+.permout{display:flex;flex-wrap:wrap;gap:14px;align-items:baseline;margin-top:12px}
+.big{font-size:clamp(30px,5vw,40px);font-weight:800;font-family:"JetBrains Mono",monospace;line-height:1}
+/* detail */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;margin-top:12px}
+.topic{border:1px solid var(--line);border-radius:14px;padding:18px;background:var(--bg)}
+.topic .hd{display:flex;gap:10px;align-items:center;margin-bottom:6px}
+.topic .hd .ic{color:var(--c);width:28px;height:28px}
+.ana{font-size:15px;padding:8px 10px;border-radius:8px;background:var(--bg2);margin:8px 0}
+.cmd{margin:10px 0 0}.cmd pre{margin:0;padding:8px 10px;background:var(--term);color:var(--termink);border-radius:8px;font-size:13.5px}
+.cmd ul{margin:6px 0 0;padding-left:1.2em;font-size:14.5px;color:var(--mute)}
+/* cheat */
+.cheat{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.cg h3{display:flex;gap:8px;align-items:center}.cg h3 .ic{color:var(--c)}
+.cl{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:6px 6px 6px 10px;margin:6px 0;background:var(--bg)}
+.cl div{flex:1}.cl code{background:none;border:0;padding:0;display:block;font-size:13.5px}.cl small{color:var(--mute);font-size:13px}
+.cp{min-height:40px;min-width:44px;padding:6px 8px;display:flex;align-items:center;justify-content:center;gap:4px;font-size:13px}
+/* traps */
+.trap{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.trap .ic{color:var(--c-red);width:26px;height:26px}
+.trap p{margin:.2em 0}
+/* quiz */
+.q{border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0;background:var(--bg)}
+.q .opts{display:grid;gap:8px;margin-top:8px}
+.q .opts button{text-align:left;justify-content:flex-start}
+.q .opts button.right{border-color:var(--c-green);background:color-mix(in srgb,var(--c-green) 12%,transparent)}
+.q .opts button.wrong{border-color:var(--c-red);background:color-mix(in srgb,var(--c-red) 10%,transparent)}
+.q .ex{margin-top:10px;font-size:15px;display:none}.q.done .ex{display:block}
+.score{font-weight:800}
+/* practice */
+.task{display:flex;gap:12px;align-items:flex-start;padding:12px;border:1px solid var(--line);border-radius:12px;margin:8px 0;background:var(--bg);cursor:pointer}
+.task input{width:22px;height:22px;margin-top:2px;flex:none;accent-color:var(--c-green)}
+.task.done{border-color:var(--c-green)}
+.task.done span>b{text-decoration:line-through;text-decoration-color:var(--c-green)}
+.meter{height:12px;border-radius:999px;background:var(--line);overflow:hidden;margin:10px 0}
+.meter i{display:block;height:100%;background:var(--c-green);width:0;transition:width .3s}
+.finish{padding:14px 16px;border-radius:12px;border:2px solid var(--c-green);background:color-mix(in srgb,var(--c-green) 8%,transparent);margin-top:14px}
+footer{color:var(--mute);font-size:14px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="ti-server" viewBox="0 0 24 24"> <path d="M3 4m0 3a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v2a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3z" /> <path d="M3 12m0 3a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v2a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3z" /> <path d="M7 8l0 .01" /> <path d="M7 16l0 .01" /></symbol><symbol id="ti-device-desktop" viewBox="0 0 24 24"> <path d="M3 5a1 1 0 0 1 1 -1h16a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-16a1 1 0 0 1 -1 -1v-10z" /> <path d="M7 20h10" /> <path d="M9 16v4" /> <path d="M15 16v4" /></symbol><symbol id="ti-device-laptop" viewBox="0 0 24 24"> <path d="M3 19l18 0" /> <path d="M5 6m0 1a1 1 0 0 1 1 -1h12a1 1 0 0 1 1 1v8a1 1 0 0 1 -1 1h-12a1 1 0 0 1 -1 -1z" /></symbol><symbol id="ti-cpu" viewBox="0 0 24 24"> <path d="M5 5m0 1a1 1 0 0 1 1 -1h12a1 1 0 0 1 1 1v12a1 1 0 0 1 -1 1h-12a1 1 0 0 1 -1 -1z" /> <path d="M9 9h6v6h-6z" /> <path d="M3 10h2" /> <path d="M3 14h2" /> <path d="M10 3v2" /> <path d="M14 3v2" /> <path d="M21 10h-2" /> <path d="M21 14h-2" /> <path d="M14 21v-2" /> <path d="M10 21v-2" /></symbol><symbol id="ti-lock" viewBox="0 0 24 24"> <path d="M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6z" /> <path d="M11 16a1 1 0 1 0 2 0a1 1 0 0 0 -2 0" /> <path d="M8 11v-4a4 4 0 1 1 8 0v4" /></symbol><symbol id="ti-terminal" viewBox="0 0 24 24"> <path d="M5 7l5 5l-5 5" /> <path d="M12 19l7 0" /></symbol><symbol id="ti-terminal-2" viewBox="0 0 24 24"> <path d="M8 9l3 3l-3 3" /> <path d="M13 15l3 0" /> <path d="M3 4m0 2a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2z" /></symbol><symbol id="ti-affiliate" viewBox="0 0 24 24"> <path d="M5.931 6.936l1.275 4.249m5.607 5.609l4.251 1.275" /> <path d="M11.683 12.317l5.759 -5.759" /> <path d="M5.5 5.5m-1.5 0a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0" /> <path d="M18.5 5.5m-1.5 0a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0" /> <path d="M18.5 18.5m-1.5 0a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0" /> <path d="M8.5 15.5m-4.5 0a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0" /></symbol><symbol id="ti-plug-connected" viewBox="0 0 24 24"> <path d="M7 12l5 5l-1.5 1.5a3.536 3.536 0 1 1 -5 -5l1.5 -1.5z" /> <path d="M17 12l-5 -5l1.5 -1.5a3.536 3.536 0 1 1 5 5l-1.5 1.5z" /> <path d="M3 21l2.5 -2.5" /> <path d="M18.5 5.5l2.5 -2.5" /> <path d="M10 11l-2 2" /> <path d="M13 14l-2 2" /></symbol><symbol id="ti-world-www" viewBox="0 0 24 24"> <path d="M19.5 7a9 9 0 0 0 -7.5 -4a8.991 8.991 0 0 0 -7.484 4" /> <path d="M11.5 3a16.989 16.989 0 0 0 -1.826 4" /> <path d="M12.5 3a16.989 16.989 0 0 1 1.828 4" /> <path d="M19.5 17a9 9 0 0 1 -7.5 4a8.991 8.991 0 0 1 -7.484 -4" /> <path d="M11.5 21a16.989 16.989 0 0 1 -1.826 -4" /> <path d="M12.5 21a16.989 16.989 0 0 0 1.828 -4" /> <path d="M2 10l1 4l1.5 -4l1.5 4l1 -4" /> <path d="M17 10l1 4l1.5 -4l1.5 4l1 -4" /> <path d="M9.5 10l1 4l1.5 -4l1.5 4l1 -4" /></symbol><symbol id="ti-wall" viewBox="0 0 24 24"> <path d="M4 4m0 2a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2z" /> <path d="M4 8h16" /> <path d="M20 12h-16" /> <path d="M4 16h16" /> <path d="M9 4v4" /> <path d="M14 8v4" /> <path d="M8 12v4" /> <path d="M16 12v4" /> <path d="M11 16v4" /></symbol><symbol id="ti-key" viewBox="0 0 24 24"> <path d="M16.555 3.843l3.602 3.602a2.877 2.877 0 0 1 0 4.069l-2.643 2.643a2.877 2.877 0 0 1 -4.069 0l-.301 -.301l-6.558 6.558a2 2 0 0 1 -1.239 .578l-.175 .008h-1.172a1 1 0 0 1 -.993 -.883l-.007 -.117v-1.172a2 2 0 0 1 .467 -1.284l.119 -.13l.414 -.414h2v-2h2v-2l2.144 -2.144l-.301 -.301a2.877 2.877 0 0 1 0 -4.069l2.643 -2.643a2.877 2.877 0 0 1 4.069 0z" /> <path d="M15 9h.01" /></symbol><symbol id="ti-brand-git" viewBox="0 0 24 24"> <path d="M16 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /> <path d="M12 8m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /> <path d="M12 16m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /> <path d="M12 15v-6" /> <path d="M15 11l-2 -2" /> <path d="M11 7l-1.9 -1.9" /> <path d="M13.446 2.6l7.955 7.954a2.045 2.045 0 0 1 0 2.892l-7.955 7.955a2.045 2.045 0 0 1 -2.892 0l-7.955 -7.955a2.045 2.045 0 0 1 0 -2.892l7.955 -7.955a2.045 2.045 0 0 1 2.892 0z" /></symbol><symbol id="ti-file-text" viewBox="0 0 24 24"> <path d="M14 3v4a1 1 0 0 0 1 1h4" /> <path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z" /> <path d="M9 9l1 0" /> <path d="M9 13l6 0" /> <path d="M9 17l6 0" /></symbol><symbol id="ti-activity" viewBox="0 0 24 24"> <path d="M3 12h4l3 8l4 -16l3 8h4" /></symbol><symbol id="ti-user" viewBox="0 0 24 24"> <path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0" /> <path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" /></symbol><symbol id="ti-copy" viewBox="0 0 24 24"> <path d="M7 7m0 2.667a2.667 2.667 0 0 1 2.667 -2.667h8.666a2.667 2.667 0 0 1 2.667 2.667v8.666a2.667 2.667 0 0 1 -2.667 2.667h-8.666a2.667 2.667 0 0 1 -2.667 -2.667z" /> <path d="M4.012 16.737a2.005 2.005 0 0 1 -1.012 -1.737v-10c0 -1.1 .9 -2 2 -2h10c.75 0 1.158 .385 1.5 1" /></symbol><symbol id="ti-check" viewBox="0 0 24 24"> <path d="M5 12l5 5l10 -10" /></symbol><symbol id="ti-x" viewBox="0 0 24 24"> <path d="M18 6l-12 12" /> <path d="M6 6l12 12" /></symbol><symbol id="ti-alert-triangle" viewBox="0 0 24 24"> <path d="M12 9v4" /> <path d="M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0z" /> <path d="M12 16h.01" /></symbol><symbol id="ti-refresh" viewBox="0 0 24 24"> <path d="M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4" /> <path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4" /></symbol><symbol id="ti-route" viewBox="0 0 24 24"> <path d="M3 19a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" /> <path d="M19 7a2 2 0 1 0 0 -4a2 2 0 0 0 0 4z" /> <path d="M11 19h5.5a3.5 3.5 0 0 0 0 -7h-8a3.5 3.5 0 0 1 0 -7h4.5" /></symbol></svg>
+
+<header class="band">
+ <div class="wrap">
+  <div class="crumb"><span class="chip k-gray"><svg class="ic"><use href="#ti-route"/></svg>Silabus Docker → Kubernetes</span><span>Fase 0 dari 7 · 1–2 minggu</span></div>
+  <h1>Fase 0 · Prasyarat Linux, jaringan, dan Git</h1>
+  <p class="lead">Docker berjalan di atas Linux, jadi hampir semua <em>error</em> Docker sebenarnya <em>error</em> Linux atau jaringan: <em>port</em> yang tertutup <em>firewall</em>, <em>permission</em> file yang salah, atau <em>service</em> yang diam-diam mati. Di fase ini kamu belajar "bahasa ibu" server: mengatur file dan user, menulis <em>script</em> <em>shell</em>, memahami perjalanan sebuah <em>request</em> dari laptop sampai ke proses di server, masuk ke server dengan SSH <em>key</em>, dan menyimpan riwayat kode dengan Git. Targetnya sederhana tapi sangat berguna: kalau aplikasi tidak bisa diakses, kamu tahu harus memeriksa di mana.</p>
+  <div class="legend" aria-label="Legenda warna">
+   <span class="chip k-gray">Abu-abu: infrastruktur dan alat kontrol</span>
+   <span class="chip k-orange">Oranye: sistem operasi</span>
+   <span class="chip k-green">Hijau: berjalan</span>
+   <span class="chip k-yellow">Kuning: data dan koneksi</span>
+   <span class="chip k-red">Merah: keamanan</span>
+   <span class="chip k-purple">Ungu: otomasi dan <em>observability</em></span>
+  </div>
+ </div>
+</header>
+
+<nav class="toc" aria-label="Bagian halaman">
+ <a href="#diagram">Diagram</a><a href="#simulasi">Simulasi</a><a href="#chmod">Kalkulator <em>permission</em></a><a href="#detail">Penjelasan</a><a href="#cheat">Cheat sheet</a><a href="#jebakan">Jebakan</a><a href="#kuis">Kuis</a><a href="#latihan">Latihan</a>
+</nav>
+
+<section class="band alt" id="diagram">
+ <div class="wrap">
+  <h2>Peta Fase 0: dari laptop ke proses di server</h2>
+  <p>Bayangkan server sebagai sebuah rumah. IP adalah alamatnya, DNS adalah buku alamat yang menerjemahkan nama ke alamat, <em>firewall</em> adalah satpam di gerbang, <em>port</em> adalah nomor loket, dan proses adalah petugas yang duduk di loket itu. Kalau salah satu tidak ada, tamu (<em>request</em>) tidak terlayani.</p>
+  <div class="map">
+   <div class="box k-gray">
+    <div class="ttl"><svg class="ic"><use href="#ti-device-laptop"/></svg>Laptop kamu</div>
+    <div class="node k-gray"><svg class="ic"><use href="#ti-terminal"/></svg><div><b><em>Shell</em> bash</b><small>Tempat mengetik perintah dan <em>script</em></small></div></div>
+    <div class="node k-purple"><svg class="ic"><use href="#ti-brand-git"/></svg><div><b>Repo Git</b><small>Riwayat kode: <em>commit</em>, <em>branch</em>, <em>merge</em></small></div></div>
+    <div class="node k-red"><svg class="ic"><use href="#ti-key"/></svg><div><b>SSH <em>private key</em></b><small>Anak kunci, tidak pernah dibagikan</small></div></div>
+    <div class="node k-yellow"><svg class="ic"><use href="#ti-world-www"/></svg><div><b>DNS</b><small><code>contoh-app.id</code> → <code>203.0.113.10</code></small></div></div>
+   </div>
+   <div class="wire"><span>internet</span></div>
+   <div class="box k-gray">
+    <div class="ttl"><svg class="ic"><use href="#ti-server"/></svg>Server Ubuntu (VPS atau VM) · 203.0.113.10</div>
+    <div class="node k-red"><svg class="ic"><use href="#ti-wall"/></svg><div><b><em>Firewall</em> <code>ufw</code></b><small>Satpam gerbang: hanya <em>port</em> 22, 80, 443 yang boleh lewat</small></div></div>
+    <div class="stack2">
+     <div class="node k-yellow"><svg class="ic"><use href="#ti-plug-connected"/></svg><div><b><em>Port</em> 22</b><small>SSH, dicocokkan dengan <em>public key</em> di <code>~/.ssh/authorized_keys</code></small></div></div>
+     <div class="node k-yellow"><svg class="ic"><use href="#ti-plug-connected"/></svg><div><b><em>Port</em> 80</b><small>HTTP, didengarkan oleh aplikasi</small></div></div>
+    </div>
+    <div class="stack2">
+     <div class="node k-green"><svg class="ic"><use href="#ti-activity"/></svg><div><b>Proses / <em>service</em></b><small>Dikelola <code>systemctl</code>, dipantau dengan <code>ps</code>, <code>top</code></small></div></div>
+     <div class="node k-purple"><svg class="ic"><use href="#ti-file-text"/></svg><div><b>Log</b><small>Dibaca dengan <code>journalctl -u nama-service</code></small></div></div>
+    </div>
+    <div class="stack2">
+     <div class="node k-orange"><svg class="ic"><use href="#ti-user"/></svg><div><b>User dan <em>group</em></b><small>User non-root + <code>sudo</code>, bukan login sebagai root</small></div></div>
+     <div class="node k-orange"><svg class="ic"><use href="#ti-lock"/></svg><div><b>File dan <em>permission</em></b><small>Siapa boleh baca, tulis, jalankan: <code>chmod</code>, <code>chown</code></small></div></div>
+    </div>
+    <div class="node k-orange"><svg class="ic"><use href="#ti-cpu"/></svg><div><b>Kernel Linux</b><small>Fondasi semua di atas, dan nanti juga fondasi <em>container</em> Docker</small></div></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="simulasi">
+ <div class="wrap">
+  <h2>Simulasi: detektif <em>port</em></h2>
+  <p>Ini latihan untuk tanda selesai fase 0. Kamu menjalankan <code>curl http://contoh-app.id</code> dari laptop. Matikan salah satu sakelar untuk "merusak" sesuatu, atau tekan <b>Acak masalah</b>, lalu pakai terminal tiruan untuk mencari di titik mana <em>request</em> berhenti.</p>
+  <div class="sim">
+   <div class="card">
+    <h3>Jalur <em>request</em></h3>
+    <div class="path" id="path"></div>
+    <div class="status" id="status"></div>
+    <div class="toggles" id="toggles"></div>
+    <div class="btns"><button class="pri" id="acak"><svg class="ic"><use href="#ti-refresh"/></svg> Acak masalah</button><button id="reset">Semua normal</button><button id="ungkap" hidden>Tunjukkan jawabannya</button></div>
+    <p class="hint" id="misi"></p>
+   </div>
+   <div class="term" aria-label="Terminal tiruan">
+    <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span style="margin-left:8px">deploy@server: ~ (dan laptop)</span></div>
+    <div class="cmds" id="cmds"></div>
+    <pre class="out" id="out" aria-live="polite"></pre>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="chmod">
+ <div class="wrap">
+  <h2>Kalkulator <em>permission</em></h2>
+  <p>Setiap file punya tiga kelompok pemilik: <b>user</b> (pemilik file), <b><em>group</em></b>, dan <b>lainnya</b>. Masing-masing bisa punya hak baca (r = 4), tulis (w = 2), dan jalankan (x = 1). Angkanya dijumlah per kelompok. Centang kotak untuk melihat angkanya.</p>
+  <div class="card k-orange" style="max-width:620px">
+   <div class="perm" id="perm"></div>
+   <div class="permout"><span class="big" id="pnum">640</span><code id="psym">-rw-r-----</code><code id="pcmd">chmod 640 .env</code></div>
+   <p class="hint" id="pnote"></p>
+   <div class="btns"><button data-p="640">640 · file rahasia</button><button data-p="644">644 · file biasa</button><button data-p="755">755 · <em>script</em> / folder</button><button data-p="600">600 · <em>private key</em></button></div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="detail">
+ <div class="wrap">
+  <h2>Penjelasan per bagian</h2>
+  <div class="grid" id="topics"></div>
+ </div>
+</section>
+
+<section class="band alt" id="cheat">
+ <div class="wrap">
+  <h2>Cheat sheet perintah</h2>
+  <p>Tekan tombol salin, lalu tempel di terminal. Ganti nilai contoh seperti <code>deploy</code> atau <code>app</code> dengan milikmu.</p>
+  <div class="cheat" id="cheatlist"></div>
+ </div>
+</section>
+
+<section class="band" id="jebakan">
+ <div class="wrap">
+  <h2>Jebakan umum dan cara menghindarinya</h2>
+  <div id="traps"></div>
+ </div>
+</section>
+
+<section class="band alt" id="kuis">
+ <div class="wrap">
+  <h2>Kuis singkat</h2>
+  <p>Skor: <span class="score" id="score">0 / 5</span></p>
+  <div id="quiz"></div>
+ </div>
+</section>
+
+<section class="band" id="latihan">
+ <div class="wrap">
+  <h2>Latihan praktik</h2>
+  <p>Pakai VPS kecil atau VM Ubuntu lokal (misalnya lewat VirtualBox, Multipass, atau WSL2). Centang setiap langkah yang sudah kamu kerjakan; tanda centang tersimpan di browser ini saja.</p>
+  <div class="meter" aria-hidden="true"><i id="bar"></i></div>
+  <p class="hint" id="prog">0 dari 0 langkah selesai</p>
+  <div id="tasks"></div>
+  <div class="finish">
+   <h3>Tanda selesai fase 0</h3>
+   <p style="margin:.2em 0">Kamu bisa menjelaskan dan memeriksa kenapa sebuah <em>port</em> tidak bisa diakses (DNS, <em>firewall</em>, proses, alamat <em>bind</em>), dan membaca log <em>service</em> dengan <code>journalctl</code>. Kalau sudah, lanjut ke <b>Fase 1 · Docker dasar</b>, lalu perbarui bagian "Progres" di file knowledge.</p>
+  </div>
+ </div>
+</section>
+
+<footer class="band alt"><div class="wrap">IP <code>203.0.113.10</code>, domain <code>contoh-app.id</code>, dan output terminal di halaman ini adalah contoh untuk latihan.</div></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const ic=(n)=>`<svg class="ic"><use href="#ti-${n}"/></svg>`;
+
+/* ---------- simulator ---------- */
+const st={dns:true,fw:true,svc:true,bind:true};
+let secret=null;
+const sw=[
+ {k:'dns',c:'k-yellow',i:'world-www',t:'DNS mengarah ke IP server'},
+ {k:'fw',c:'k-red',i:'wall',t:'<code>ufw</code> mengizinkan <em>port</em> 80'},
+ {k:'svc',c:'k-green',i:'activity',t:'<em>Service</em> <code>app</code> berjalan'},
+ {k:'bind',c:'k-yellow',i:'plug-connected',t:'Aplikasi <em>listen</em> di <code>0.0.0.0</code>, bukan <code>127.0.0.1</code>'}
+];
+$('#toggles').innerHTML=sw.map(s=>`<div class="tg ${s.c}"><label for="sw-${s.k}">${ic(s.i)}<span>${s.t}</span></label><input type="checkbox" class="sw" id="sw-${s.k}" data-k="${s.k}" checked></div>`).join('');
+const hops=[
+ {id:'laptop',c:'k-gray',i:'device-laptop',t:'Laptop'},
+ {id:'dns',c:'k-yellow',i:'world-www',t:'DNS'},
+ {id:'fw',c:'k-red',i:'wall',t:'<em>Firewall</em>'},
+ {id:'port',c:'k-yellow',i:'plug-connected',t:'<em>Port</em> 80'},
+ {id:'svc',c:'k-green',i:'activity',t:'Proses app'}
+];
+function where(){ if(!st.dns)return 'dns'; if(!st.fw)return 'fw'; if(!st.svc)return 'svc'; if(!st.bind)return 'port'; return null; }
+const msg={
+ dns:['k-red','Berhenti di DNS: nama domain tidak bisa diterjemahkan menjadi IP. <code>curl</code> bahkan belum keluar dari laptop.'],
+ fw:['k-red','Berhenti di <em>firewall</em>: paket dibuang diam-diam, jadi <code>curl</code> menunggu sampai <em>timeout</em>.'],
+ svc:['k-red','Berhenti di proses: <em>port</em> 80 kosong karena <em>service</em> mati, jadi server menjawab <em>connection refused</em>.'],
+ port:['k-red','Berhenti di <em>port</em>: aplikasi hanya mendengarkan <code>127.0.0.1</code>, jadi hanya bisa diakses dari dalam server sendiri.'],
+ ok:['k-green','Sampai tujuan: server menjawab <code>HTTP/1.1 200 OK</code>.']
+};
+function render(){
+ const stop=where(); let passed=true;
+ $('#path').innerHTML=hops.map((h,i)=>{
+  let cls='';
+  if(!secret){ if(h.id===stop){cls='bad';passed=false} else if(!passed)cls='off'; else cls='ok'; }
+  return (i?'<span class="arr" aria-hidden="true">→</span>':'')+`<div class="hop ${h.c} ${cls}">${ic(h.i)}<span>${h.t}</span></div>`;
+ }).join('');
+ const s=$('#status');
+ if(secret){ s.className='status k-yellow'; s.innerHTML='Ada satu masalah tersembunyi. <code>curl</code> gagal. Cari penyebabnya dengan terminal, lalu ketuk sakelar komponen yang menurutmu rusak untuk memperbaikinya.'; }
+ else { const m=msg[stop||'ok']; s.className='status '+m[0]; s.innerHTML=m[1]; }
+ document.querySelectorAll('.sw').forEach(x=>{x.checked=secret?true:st[x.dataset.k]});
+}
+const cmds=[
+ {c:'curl -I http://contoh-app.id',from:'laptop'},
+ {c:'dig +short contoh-app.id',from:'laptop'},
+ {c:'sudo ufw status',from:'server'},
+ {c:'systemctl status app',from:'server'},
+ {c:'sudo ss -tulpn | grep :80',from:'server'},
+ {c:'journalctl -u app -n 5',from:'server'},
+ {c:'curl -I http://localhost',from:'server'}
+];
+$('#cmds').innerHTML=cmds.map((x,i)=>`<button data-i="${i}" aria-pressed="false">${x.c}</button>`).join('');
+const P=(from)=>`<span class="p">${from==='laptop'?'kamu@laptop':'deploy@server'}:~$</span> `;
+function run(i){
+ const c=cmds[i].c; let o='';
+ const ok200='HTTP/1.1 200 OK\nServer: app\nContent-Type: text/html; charset=utf-8';
+ if(i===0){
+  if(!st.dns) o='<span class="e">curl: (6) Could not resolve host: contoh-app.id</span>';
+  else if(!st.fw) o='<span class="m">(menunggu 2 menit...)</span>\n<span class="e">curl: (28) Failed to connect to contoh-app.id port 80 after 130002 ms: Timeout was reached</span>';
+  else if(!st.svc||!st.bind) o='<span class="e">curl: (7) Failed to connect to contoh-app.id port 80 after 31 ms: Connection refused</span>';
+  else o=ok200;
+ } else if(i===1){
+  o=st.dns?'203.0.113.10':'<span class="m">(kosong: tidak ada record A untuk domain ini)</span>';
+ } else if(i===2){
+  o='Status: active\n\nTo                         Action      From\n--                         ------      ----\nOpenSSH                    ALLOW       Anywhere\n'+(st.fw?'80/tcp                     ALLOW       Anywhere\n443/tcp                    ALLOW       Anywhere':'443/tcp                    ALLOW       Anywhere\n<span class="w">(tidak ada aturan untuk 80/tcp → ditolak oleh kebijakan default)</span>');
+ } else if(i===3){
+  o=st.svc?'<span class="p">●</span> app.service - Aplikasi contoh\n     Loaded: loaded (/etc/systemd/system/app.service; enabled)\n     Active: <span class="p">active (running)</span> since Sat 2026-11-28 09:12:03 WIB; 2h ago\n   Main PID: 1342 (node)'
+   :'<span class="e">×</span> app.service - Aplikasi contoh\n     Loaded: loaded (/etc/systemd/system/app.service; enabled)\n     Active: <span class="e">failed (Result: exit-code)</span> since Sat 2026-11-28 11:40:17 WIB; 3min ago\n    Process: 2210 ExecStart=/usr/bin/node /srv/app/server.js (code=exited, status=1/FAILURE)';
+ } else if(i===4){
+  if(!st.svc) o='<span class="m">(tidak ada output: tidak ada proses yang mendengarkan port 80)</span>';
+  else o='tcp   LISTEN 0  511  '+(st.bind?'<span class="p">0.0.0.0:80</span>  ':'<span class="w">127.0.0.1:80</span>')+'      0.0.0.0:*   users:(("node",pid=1342,fd=18))';
+ } else if(i===5){
+  o=st.svc?'Nov 28 09:12:03 server systemd[1]: Started app.service - Aplikasi contoh.\nNov 28 09:12:04 server node[1342]: Server listening on '+(st.bind?'0.0.0.0':'127.0.0.1')+':80'
+   :'Nov 28 11:40:16 server systemd[1]: Started app.service - Aplikasi contoh.\nNov 28 11:40:17 server node[2210]: <span class="e">Error: EACCES: permission denied, open \'/srv/app/.env\'</span>\nNov 28 11:40:17 server systemd[1]: app.service: Main process exited, code=exited, status=1/FAILURE\nNov 28 11:40:17 server systemd[1]: <span class="w">app.service: Failed with result \'exit-code\'.</span>\n<span class="m"># Petunjuk: user "deploy" tidak punya hak baca. Coba: sudo chown deploy:deploy /srv/app/.env && chmod 640 /srv/app/.env</span>';
+ } else if(i===6){
+  o=st.svc?ok200:'<span class="e">curl: (7) Failed to connect to localhost port 80 after 0 ms: Connection refused</span>';
+ }
+ $('#out').innerHTML=P(cmds[i].from)+c+'\n'+o;
+ document.querySelectorAll('#cmds button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.i==i));
+}
+function finishPuzzle(){ secret=null; $('#ungkap').hidden=true; $('#misi').textContent='Berhasil! Masalah sudah diperbaiki dan request sampai tujuan.'; render(); }
+$('#cmds').addEventListener('click',e=>{const b=e.target.closest('button'); if(b) run(+b.dataset.i);});
+$('#toggles').addEventListener('change',e=>{const k=e.target.dataset.k; if(!k)return;
+ if(secret){ e.target.checked=true; if(k===secret){st[k]=true;finishPuzzle();} else {$('#misi').textContent='Belum tepat: bagian itu ternyata normal. Periksa lagi dengan terminal, dari luar ke dalam.';} return; }
+ st[k]=e.target.checked; render();});
+$('#acak').addEventListener('click',()=>{
+ const keys=['dns','fw','svc','bind']; Object.keys(st).forEach(k=>st[k]=true);
+ secret=keys[Math.floor(Math.random()*keys.length)]; st[secret]=false;
+ $('#ungkap').hidden=false; $('#misi').textContent='Mulai dari curl di laptop, lalu periksa dari luar ke dalam: DNS → firewall → proses → alamat listen.';
+ $('#out').innerHTML='<span class="m"># Pilih perintah di atas untuk memeriksa.</span>'; render();
+});
+$('#reset').addEventListener('click',()=>{Object.keys(st).forEach(k=>st[k]=true);secret=null;$('#ungkap').hidden=true;$('#misi').textContent='';render();});
+$('#ungkap').addEventListener('click',()=>{const n={dns:'DNS',fw:'firewall ufw',svc:'service app mati (lihat journalctl)',bind:'alamat listen 127.0.0.1'}[secret]; $('#misi').textContent='Jawabannya: '+n+'.'; secret=null; $('#ungkap').hidden=true; render();});
+$('#out').innerHTML='<span class="m"># Pilih perintah di atas. Output-nya mengikuti posisi sakelar di kiri.</span>';
+render();
+
+/* ---------- chmod ---------- */
+const who=['User','<em>Group</em>','Lainnya'],bits=[['r',4],['w',2],['x',1]];
+let pm=[6,4,0];
+$('#perm').innerHTML='<span></span>'+bits.map(b=>`<span class="h">${b[0]} (${b[1]})</span>`).join('')+who.map((w,i)=>`<span class="h" style="text-align:left">${w}</span>`+bits.map(b=>`<label><input type="checkbox" data-w="${i}" data-v="${b[1]}">${b[0]}</label>`).join('')).join('');
+const notes={'640':'Pemilik bisa baca dan tulis, group hanya baca, orang lain tidak bisa apa-apa. Cocok untuk .env.','644':'Semua bisa baca, hanya pemilik yang bisa mengubah. Standar untuk file biasa.','755':'Semua bisa membaca dan menjalankan, hanya pemilik yang bisa mengubah. Standar untuk script dan folder.','600':'Hanya pemilik. SSH menolak private key yang permission-nya lebih longgar dari ini.','777':'Bahaya: semua orang bisa mengubah dan menjalankan. Hampir tidak pernah jawaban yang benar.'};
+function prender(){
+ document.querySelectorAll('#perm input').forEach(x=>x.checked=(pm[x.dataset.w]&x.dataset.v)>0);
+ const n=pm.join(''); $('#pnum').textContent=n;
+ $('#psym').textContent='-'+pm.map(v=>(v&4?'r':'-')+(v&2?'w':'-')+(v&1?'x':'-')).join('');
+ $('#pcmd').textContent='chmod '+n+' .env';
+ $('#pnote').textContent=notes[n]||'Kombinasi kustom. Periksa lagi: siapa yang benar-benar perlu akses?';
+}
+$('#perm').addEventListener('change',e=>{const x=e.target;const w=+x.dataset.w,v=+x.dataset.v;pm[w]=x.checked?pm[w]|v:pm[w]&~v;prender();});
+document.querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click',()=>{pm=b.dataset.p.split('').map(Number);prender();}));
+prender();
+
+/* ---------- topics ---------- */
+const topics=[
+ {c:'k-orange',i:'lock',t:'1. Linux dasar: file, <em>permission</em>, user, proses',
+  why:'Docker <em>image</em> pada dasarnya adalah file sistem Linux. Kalau kamu nyaman dengan struktur folder, hak akses, dan proses di Linux, isi <em>container</em> tidak akan terasa asing.',
+  ana:'Analogi: <em>permission</em> seperti kartu akses kantor. Ada ruangan yang hanya bisa dibuka pemilik, ada yang bisa dimasuki satu divisi (<em>group</em>), ada yang terbuka untuk semua.',
+  cmd:['sudo chown deploy:deploy /srv/app/.env',['<code>sudo</code>: jalankan sebagai root sekali ini saja','<code>chown</code>: ganti pemilik file','<code>deploy:deploy</code>: format <code>user:group</code>']],
+  cmd2:['ps aux | grep node',['<code>ps aux</code>: daftar semua proses beserta user dan PID-nya','<code>|</code>: kirim output ke perintah berikutnya','<code>grep node</code>: saring baris yang mengandung "node"']]},
+ {c:'k-green',i:'activity',t:'2. <em>Service</em> dengan <code>systemctl</code> dan log dengan <code>journalctl</code>',
+  why:'Aplikasi di server harus tetap jalan setelah kamu logout dan otomatis hidup lagi setelah server <em>restart</em>. systemd yang mengurusnya. Docker nanti melakukan hal serupa lewat opsi <code>--restart</code>.',
+  ana:'Analogi: systemd adalah manajer toko yang memastikan setiap kasir (proses) datang tepat waktu dan dicatat di buku harian (log).',
+  cmd:['sudo systemctl enable --now app',['<code>enable</code>: nyalakan otomatis setiap server <em>boot</em>','<code>--now</code>: sekaligus nyalakan sekarang','<code>app</code>: nama <em>service</em> (file <code>app.service</code>)']],
+  cmd2:['journalctl -u app -f --since "10 min ago"',['<code>-u app</code>: hanya log dari <em>unit</em> <code>app</code>','<code>-f</code>: ikuti log baru secara <em>live</em>','<code>--since</code>: mulai dari waktu tertentu']]},
+ {c:'k-gray',i:'terminal',t:'3. <em>Shell</em> dan <em>script</em> bash',
+  why:'Isi <code>Dockerfile</code> (<code>RUN</code>, <code>CMD</code>) dan langkah <em>pipeline</em> CI semuanya perintah <em>shell</em>. <em>Pipe</em>, <em>redirect</em>, dan <em>environment variable</em> akan kamu pakai setiap hari.',
+  ana:'Analogi: <em>pipe</em> <code>|</code> seperti ban berjalan di pabrik, hasil satu mesin langsung masuk ke mesin berikutnya. <em>Redirect</em> <code>&gt;</code> seperti menuang hasilnya ke dalam ember (file).',
+  cmd:['APP_PORT=80 node server.js > app.log 2>&1',['<code>APP_PORT=80</code>: <em>environment variable</em> khusus untuk perintah ini','<code>&gt; app.log</code>: tulis output normal (stdout) ke file','<code>2&gt;&amp;1</code>: gabungkan output <em>error</em> (stderr) ke tempat yang sama']],
+  cmd2:['#!/usr/bin/env bash\nset -euo pipefail',['<code>#!</code> (<em>shebang</em>): program yang menjalankan <em>script</em>','<code>-e</code>: berhenti saat ada perintah gagal','<code>-u</code>: <em>error</em> kalau variabel belum diisi; <code>pipefail</code>: <em>pipe</em> gagal kalau salah satu bagian gagal']]},
+ {c:'k-yellow',i:'affiliate',t:'4. Jaringan: IP, <em>port</em>, DNS, HTTP',
+  why:'<code>docker run -p 8080:80</code> hanya masuk akal kalau kamu paham <em>port</em>. Perbedaan <code>localhost</code> dan IP publik adalah penyebab nomor satu "aplikasi jalan tapi tidak bisa dibuka".',
+  ana:'Analogi: IP adalah alamat gedung, <em>port</em> adalah nomor loket. <code>127.0.0.1</code> artinya loket yang hanya melayani orang di dalam gedung; <code>0.0.0.0</code> artinya melayani semua pintu masuk.',
+  cmd:['sudo ss -tulpn',['<code>-t</code> / <code>-u</code>: tampilkan koneksi TCP dan UDP','<code>-l</code>: hanya yang sedang <em>listen</em>','<code>-p</code>: nama proses pemiliknya; <code>-n</code>: tampilkan angka <em>port</em>, bukan nama']],
+  cmd2:['curl -I https://contoh-app.id',['<code>curl</code>: kirim <em>request</em> HTTP dari terminal','<code>-I</code>: minta <em>header</em> saja, cukup untuk melihat kode status (200, 404, 502)']]},
+ {c:'k-red',i:'key',t:'5. Akses server: SSH <em>key</em> dan <em>firewall</em>',
+  why:'Server di internet dipindai bot setiap menit. Login dengan <em>password</em> dan semua <em>port</em> terbuka adalah undangan. Ini juga fondasi fase 5 (keamanan).',
+  ana:'Analogi: <em>public key</em> adalah gembok yang kamu pasang di server, <em>private key</em> adalah anak kuncinya yang tetap di sakumu. <em>Firewall</em> adalah satpam yang hanya membuka gerbang tertentu.',
+  cmd:['ssh-keygen -t ed25519 -C "laptop-kerja"',['<code>-t ed25519</code>: jenis <em>key</em> modern, pendek dan kuat','<code>-C</code>: label supaya kamu tahu <em>key</em> ini milik perangkat mana']],
+  cmd2:['sudo ufw allow OpenSSH && sudo ufw enable',['<code>allow OpenSSH</code>: izinkan <em>port</em> 22 <b>dulu</b>','<code>&amp;&amp;</code>: jalankan perintah kedua hanya jika yang pertama berhasil','<code>enable</code>: nyalakan <em>firewall</em> (yang tidak diizinkan otomatis ditolak)']]},
+ {c:'k-purple',i:'brand-git',t:'6. Git: <em>commit</em>, <em>branch</em>, <em>merge</em>',
+  why:'Semua yang kamu buat nanti (<code>Dockerfile</code>, <code>compose.yml</code>, <em>pipeline</em> CI) hidup di repo Git. Di fase 3, setiap <em>merge</em> ke <code>main</code> akan memicu <em>deploy</em> otomatis.',
+  ana:'Analogi: <em>commit</em> adalah titik <em>save game</em>, <em>branch</em> adalah alur cerita alternatif, <em>merge</em> menyatukan alur itu kembali ke cerita utama.',
+  cmd:['git switch -c fitur-login',['<code>switch</code>: pindah <em>branch</em>','<code>-c</code>: buat <em>branch</em> baru sekaligus pindah ke sana']],
+  cmd2:['echo ".env" >> .gitignore',['<code>echo</code>: cetak teks','<code>&gt;&gt;</code>: tambahkan ke akhir file (bukan menimpa seperti <code>&gt;</code>)','Hasilnya: file <code>.env</code> tidak akan pernah ikut ter-<em>commit</em>']]}
+];
+const cmdBlock=(x)=>`<div class="cmd"><pre>${x[0].replace(/&/g,'&amp;').replace(/</g,'&lt;')}</pre><ul>${x[1].map(l=>`<li>${l}</li>`).join('')}</ul></div>`;
+$('#topics').innerHTML=topics.map(t=>`<article class="topic ${t.c}"><div class="hd">${ic(t.i)}<h3>${t.t}</h3></div><p><b>Kenapa:</b> ${t.why}</p><div class="ana">${t.ana}</div>${cmdBlock(t.cmd)}${cmdBlock(t.cmd2)}</article>`).join('');
+
+/* ---------- cheat sheet ---------- */
+const cheat=[
+ {c:'k-orange',i:'lock',t:'File dan user',l:[['ls -la','Daftar file + permission + pemilik'],['chmod 640 .env','Atur hak akses dengan angka'],['sudo chown deploy:deploy file','Ganti pemilik file'],['sudo adduser deploy','Buat user baru'],['sudo usermod -aG sudo deploy','Masukkan user ke group sudo']]},
+ {c:'k-green',i:'activity',t:'Proses dan service',l:[['ps aux | grep node','Cari proses'],['top','Pantau CPU dan RAM secara live'],['kill 1342','Hentikan proses berdasarkan PID'],['sudo systemctl status app','Cek kondisi service'],['sudo systemctl restart app','Restart service'],['journalctl -u app -n 50 --no-pager','50 baris log terakhir']]},
+ {c:'k-yellow',i:'affiliate',t:'Jaringan',l:[['ip a','Lihat IP server'],['sudo ss -tulpn','Port apa saja yang di-listen'],['curl -I http://localhost','Tes dari dalam server'],['dig +short contoh-app.id','Cek domain mengarah ke IP mana'],['sudo apt install -y nginx','Install paket dengan apt']]},
+ {c:'k-red',i:'key',t:'SSH dan firewall',l:[['ssh-keygen -t ed25519 -C "laptop"','Buat pasangan key'],['ssh-copy-id deploy@203.0.113.10','Pasang public key di server'],['ssh deploy@203.0.113.10','Login ke server'],['sudo ufw allow OpenSSH','Izinkan SSH (wajib sebelum enable)'],['sudo ufw allow 80,443/tcp','Izinkan HTTP dan HTTPS'],['sudo ufw enable && sudo ufw status','Nyalakan dan cek firewall']]},
+ {c:'k-purple',i:'brand-git',t:'Git',l:[['git status','Lihat perubahan'],['git add . && git commit -m "pesan"','Simpan titik riwayat'],['git switch -c fitur-baru','Buat dan pindah branch'],['git merge fitur-baru','Gabungkan branch ke branch aktif'],['git log --oneline --graph','Lihat riwayat ringkas']]}
+];
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+$('#cheatlist').innerHTML=cheat.map(g=>`<div class="cg ${g.c}"><h3>${ic(g.i)}${g.t}</h3>${g.l.map(x=>`<div class="cl"><div><code>${esc(x[0])}</code><small>${x[1]}</small></div><button class="cp" data-copy="${esc(x[0])}" aria-label="Salin perintah">${ic('copy')}<span>Salin</span></button></div>`).join('')}</div>`).join('');
+$('#cheatlist').addEventListener('click',async e=>{
+ const b=e.target.closest('.cp'); if(!b)return; const sp=b.querySelector('span');
+ try{await navigator.clipboard.writeText(b.dataset.copy); sp.textContent='Tersalin';}catch(_){ sp.textContent='Pilih manual'; }
+ setTimeout(()=>sp.textContent='Salin',1500);
+});
+
+/* ---------- traps ---------- */
+const traps=[
+ ['Terkunci di luar server sendiri','Menjalankan <code>ufw enable</code> sebelum <code>ufw allow OpenSSH</code> memutus koneksi SSH. Selalu izinkan SSH dulu, dan biarkan satu sesi SSH tetap terbuka sampai kamu yakin login baru berhasil.'],
+ ['"Sudah jalan kok, tapi tidak bisa dibuka"','Aplikasi mendengarkan <code>127.0.0.1</code>, jadi hanya bisa diakses dari dalam server. Cek dengan <code>ss -tulpn</code>; untuk akses dari luar, pakai <code>0.0.0.0</code> (atau taruh <em>reverse proxy</em> di depannya). Jebakan yang sama muncul lagi di dalam <em>container</em> di fase 1.'],
+ ['Memperbaiki <em>permission</em> dengan <code>chmod 777</code>','Itu seperti membuka semua pintu rumah karena satu kunci macet. Cari tahu user mana yang menjalankan proses, lalu beri hak secukupnya dengan <code>chown</code> dan <code>chmod 640</code>/<code>755</code>.'],
+ ['Bekerja sebagai root setiap hari','Satu salah ketik bisa menghapus sistem. Buat user non-root dengan <code>sudo</code>, lalu matikan login root dan login <em>password</em> di <code>/etc/ssh/sshd_config</code> (<code>PermitRootLogin no</code>, <code>PasswordAuthentication no</code>).'],
+ ['<em>Commit</em> file <code>.env</code> atau <em>private key</em>','Sekali masuk riwayat Git, menghapus file di <em>commit</em> berikutnya tidak menghilangkannya. Isi <code>.gitignore</code> sejak <em>commit</em> pertama, dan kalau terlanjur, ganti (<em>rotate</em>) semua <em>secret</em> yang bocor.'],
+ ['Menebak penyebab tanpa membaca log','<code>systemctl status</code> hanya bilang "<em>failed</em>". Alasannya ada di <code>journalctl -u app</code>. Biasakan membaca log dulu sebelum mengubah apa pun.']
+];
+$('#traps').innerHTML=traps.map(t=>`<div class="trap">${ic('alert-triangle')}<div><h3>${t[0]}</h3><p>${t[1]}</p></div></div>`).join('');
+
+/* ---------- quiz ---------- */
+const quiz=[
+ {q:'<code>curl</code> dari laptop menghasilkan <em>Connection refused</em> dalam beberapa milidetik. Apa yang paling mungkin?',o:['DNS salah','<em>Firewall</em> membuang paket','Tidak ada proses yang mendengarkan <em>port</em> itu di alamat yang bisa dijangkau','Internet laptop mati'],a:2,e:'<em>Refused</em> yang cepat berarti server menjawab, tapi <em>port</em>-nya kosong (service mati atau hanya <em>listen</em> di 127.0.0.1). <em>Firewall</em> <code>ufw</code> biasanya membuang paket sehingga hasilnya <em>timeout</em>, dan DNS salah menghasilkan <em>could not resolve host</em>.'},
+ {q:'Angka <em>permission</em> yang tepat untuk file <code>.env</code> berisi <em>password</em> database adalah…',o:['777','755','640','666'],a:2,e:'640 = pemilik baca dan tulis, <em>group</em> baca, orang lain tidak punya akses. 777 dan 666 membuat semua orang bisa mengubahnya, 755 membuat semua orang bisa membacanya.'},
+ {q:'Urutan yang aman saat menyalakan <code>ufw</code> di server yang kamu akses lewat SSH:',o:['<code>ufw enable</code> lalu <code>ufw allow OpenSSH</code>','<code>ufw allow OpenSSH</code> lalu <code>ufw enable</code>','Matikan SSH dulu','Urutan tidak berpengaruh'],a:1,e:'Kalau <code>enable</code> lebih dulu, aturan default langsung menolak <em>port</em> 22 dan sesi SSH-mu bisa terputus.'},
+ {q:'Kamu ingin tahu kenapa <code>app.service</code> berstatus <em>failed</em>. Perintah yang paling tepat:',o:['<code>systemctl restart app</code> berulang kali','<code>journalctl -u app -n 50</code>','<code>reboot</code>','<code>ufw status</code>'],a:1,e:'<code>journalctl -u app</code> menampilkan log <em>service</em> itu, termasuk pesan <em>error</em> terakhir sebelum mati. <em>Restart</em> tanpa membaca log hanya mengulang kegagalan.'},
+ {q:'Bagian mana dari SSH <em>key</em> yang dipasang di server?',o:['<em>Private key</em>','<em>Public key</em>','Keduanya','Tidak ada, cukup <em>password</em>'],a:1,e:'<em>Public key</em> (gembok) ditaruh di <code>~/.ssh/authorized_keys</code> server. <em>Private key</em> (anak kunci) tidak pernah keluar dari laptopmu dan sebaiknya ber-<em>permission</em> 600.'}
+];
+let score=0;
+$('#quiz').innerHTML=quiz.map((x,i)=>`<div class="q" data-q="${i}"><b>${i+1}. ${x.q}</b><div class="opts">${x.o.map((o,j)=>`<button data-j="${j}">${String.fromCharCode(65+j)}. ${o}</button>`).join('')}</div><p class="ex">${x.e}</p></div>`).join('');
+$('#quiz').addEventListener('click',e=>{
+ const b=e.target.closest('button'); if(!b)return; const box=b.closest('.q'); if(box.classList.contains('done'))return;
+ const x=quiz[box.dataset.q],j=+b.dataset.j; box.classList.add('done');
+ box.querySelectorAll('button')[x.a].classList.add('right'); if(j!==x.a)b.classList.add('wrong'); else score++;
+ $('#score').textContent=score+' / '+quiz.length;
+});
+
+/* ---------- practice ---------- */
+const tasks=[
+ ['Siapkan server','Sewa VPS kecil atau buat VM Ubuntu 24.04 lokal. Catat IP-nya.'],
+ ['Login dengan SSH <em>key</em>','Buat <em>key</em> dengan <code>ssh-keygen</code>, pasang dengan <code>ssh-copy-id</code>, lalu login tanpa <em>password</em>.'],
+ ['Buat user non-root','<code>adduser deploy</code>, masukkan ke <em>group</em> <code>sudo</code>, lalu matikan login root dan <em>password</em> di <code>sshd_config</code>.'],
+ ['Aktifkan <em>firewall</em>','Izinkan OpenSSH, 80, dan 443, lalu <code>ufw enable</code>. Cek dengan <code>ufw status</code>.'],
+ ['<em>Deploy</em> aplikasi tanpa Docker','Install <em>runtime</em> bahasamu dengan <code>apt</code>, salin kode lewat <code>git clone</code>, buat file <code>app.service</code>, lalu <code>systemctl enable --now app</code>. Rasakan repotnya: ini yang nanti diselesaikan Docker.'],
+ ['Rusak lalu perbaiki','Hentikan <em>service</em>, ubah <em>port</em>, atau hapus aturan <code>ufw</code>. Diagnosis dengan <code>curl</code>, <code>ss -tulpn</code>, <code>ufw status</code>, dan <code>journalctl</code>, persis seperti di simulasi.'],
+ ['Tulis satu <em>script</em> bash','Misalnya <code>cek.sh</code> yang mencetak status <em>service</em>, <em>port</em> yang terbuka, dan sisa disk (<code>df -h</code>). Beri <code>chmod 755</code> lalu jalankan.'],
+ ['Simpan semuanya di Git','Buat repo, tambahkan <code>.gitignore</code> berisi <code>.env</code>, buat <em>branch</em>, <em>commit</em>, lalu <em>merge</em> ke <code>main</code>.']
+];
+let done=[];try{done=JSON.parse(localStorage.getItem('fase0-latihan')||'[]')}catch(_){done=[]}
+function trender(){
+ $('#tasks').innerHTML=tasks.map((t,i)=>`<label class="task ${done.includes(i)?'done':''}"><input type="checkbox" data-t="${i}" ${done.includes(i)?'checked':''}><span><b>${t[0]}</b><br>${t[1]}</span></label>`).join('');
+ const n=done.length; $('#bar').style.width=(n/tasks.length*100)+'%'; $('#prog').textContent=n+' dari '+tasks.length+' langkah selesai'+(n===tasks.length?'. Fase 0 tuntas!':'');
+}
+$('#tasks').addEventListener('change',e=>{const i=+e.target.dataset.t; done=e.target.checked?[...new Set([...done,i])]:done.filter(x=>x!==i); try{localStorage.setItem('fase0-latihan',JSON.stringify(done))}catch(_){} trender();});
+trender();
+}
+</script>
+</body>
+</html>
