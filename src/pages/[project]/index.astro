@@ -42,7 +42,7 @@ const interaktif = (m: (typeof tree.rujukan)[number]) => m.data.tipe === 'html';
     </section>
   )}
   {tree.fase.map((f, i) => (
-    <section class={`band${(i + (tree.rujukan.length > 0 ? 1 : 0)) % 2 === 0 ? '' : ' alt'}`} id={`fase-${f.nomor}`}>
+    <section class={`band${(i + (tree.rujukan.length > 0 ? 1 : 0)) % 2 === 0 ? ' alt' : ''}`} id={`fase-${f.nomor}`}>
       <div class="wrap narrow">
         <h2>{f.label}</h2>
         <ol class="list">

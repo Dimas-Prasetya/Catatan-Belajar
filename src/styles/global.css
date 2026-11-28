@@ -6,7 +6,7 @@
   --ink: light-dark(#141a21, #e8ecf1);
   --mute: light-dark(#5a6573, #9aa5b3);
   --c-blue: light-dark(#1f5fe0, #6b9bff);
-  --c-green: light-dark(#14883d, #3fcf72);
+  --c-green: light-dark(#0b6e2c, #3fcf72);
   --c-purple: light-dark(#6d3ae0, #a98bff);
   --accent: var(--c-blue);
   --bar-h: 52px;
