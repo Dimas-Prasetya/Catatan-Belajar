@@ -9,7 +9,7 @@
     "preview": "astro preview",
     "astro": "astro",
     "test:unit": "vitest run tests/unit",
-    "test:build": "node --test tests/build/",
+    "test:build": "node --test \"tests/build/*.test.mjs\"",
     "test": "npm run build && npm run test:unit && npm run test:build"
   },
   "dependencies": {
