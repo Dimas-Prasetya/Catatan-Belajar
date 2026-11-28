@@ -1,42 +1,47 @@
 :root {
-  --bg: #f1f3f0;
-  --surface: #fbfbf9;
-  --ink: #1d2a2e;
-  --muted: #59686c;
-  --line: #d3d9d5;
-  --accent: #1f5c63;
-  --bar-h: 48px;
-  --serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
-  --sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   color-scheme: light dark;
+  --bg: light-dark(#ffffff, #0e1116);
+  --bg2: light-dark(#f4f6f8, #161b22);
+  --line: light-dark(#dde2e8, #2a313c);
+  --ink: light-dark(#141a21, #e8ecf1);
+  --mute: light-dark(#5a6573, #9aa5b3);
+  --c-blue: light-dark(#1f5fe0, #6b9bff);
+  --c-green: light-dark(#14883d, #3fcf72);
+  --c-purple: light-dark(#6d3ae0, #a98bff);
+  --accent: var(--c-blue);
+  --bar-h: 52px;
+  --sans: Figtree, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #14191b;
-    --surface: #1c2326;
-    --ink: #e3e9e6;
-    --muted: #96a5a8;
-    --line: #2f3a3d;
-    --accent: #7cc3c9;
-  }
-}
-* { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
-body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--ink);
-  font: 1.0625rem/1.65 var(--serif);
-}
+* { box-sizing: border-box; min-width: 0; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 72px; scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16.5px/1.6 var(--sans); overflow-x: clip; }
 a { color: var(--accent); text-underline-offset: 0.2em; }
-a:focus-visible, iframe:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-h1, h2, h3 { line-height: 1.25; font-weight: 600; }
-.wrap { max-width: 44rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
-.site-head { font: 0.95rem var(--sans); padding: 1rem 1.25rem; border-bottom: 1px solid var(--line); }
-.site-head a { color: var(--ink); text-decoration: none; font-weight: 600; letter-spacing: 0.01em; }
-.lede { color: var(--muted); margin-top: 0; }
+a:focus-visible, iframe:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+h1 { font-size: clamp(32px, 5vw, 48px); line-height: 1.05; margin: 0.2em 0 0.35em; font-weight: 800; text-wrap: balance; }
+h2 { font-size: clamp(24px, 3vw, 32px); line-height: 1.15; margin: 0 0 0.5em; font-weight: 800; text-wrap: balance; }
+h3 { font-size: 19px; margin: 0 0 0.3em; font-weight: 800; }
+p { margin: 0.4em 0 0.9em; max-width: 70ch; }
+code, pre, .mono { font-family: var(--mono); font-size: 0.9em; }
+code { background: var(--bg2); border: 1px solid var(--line); border-radius: 5px; padding: 0.05em 0.35em; overflow-wrap: anywhere; }
+pre code { border: 0; padding: 0; background: none; }
+.band { padding: clamp(28px, 4vw, 56px) max(5vw, 16px); }
+.band.alt { background: var(--bg2); }
+.wrap { max-width: 1100px; margin: 0 auto; }
+.wrap.narrow { max-width: 760px; margin: 0; }
+.eyebrow, .crumb { font: 600 14px var(--mono); color: var(--mute); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0; max-width: none; }
+.crumb a { color: var(--mute); text-decoration: none; }
+.crumb a:hover { color: var(--accent); }
+.lede { font-size: 18px; color: var(--mute); margin-top: 0; }
+.k-green { --c: var(--c-green); }
+.k-purple { --c: var(--c-purple); }
+.k-blue { --c: var(--c-blue); }
+.chip { display: inline-flex; align-items: center; gap: 0.4em; padding: 0.25em 0.65em; border-radius: 999px; color: var(--c, var(--mute)); background: color-mix(in srgb, var(--c, var(--mute)) 12%, transparent); font-weight: 600; font-size: 14px; white-space: nowrap; }
+.card { border: 1px solid var(--line); border-radius: 12px; background: var(--bg); }
+.site-head { padding: 0.9rem max(5vw, 16px); border-bottom: 1px solid var(--line); background: var(--bg); font: 600 14px var(--mono); }
+.site-head a { color: var(--ink); text-decoration: none; }
+.prose { max-width: 70ch; }
 .prose h2 { margin-top: 2rem; }
-.prose { max-width: 40rem; }
-.prose pre { overflow-x: auto; padding: 1rem; background: var(--surface); border: 1px solid var(--line); }
+.prose pre { overflow-x: auto; padding: 1rem; background: var(--bg2); border: 1px solid var(--line); border-radius: 12px; }
 .prose img { max-width: 100%; height: auto; }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition: none !important; animation: none !important; } }

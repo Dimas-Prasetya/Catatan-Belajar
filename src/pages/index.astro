@@ -10,29 +10,36 @@ assertFilesExist(materi, 'public/materi');
 const count = (id: string) => materi.filter((m) => projectId(m) === id).length;
 ---
 <Base>
-  <main class="wrap">
-    <h1>Catatan Belajar</h1>
-    <p class="lede">Materi yang kususun sambil belajar, dikelompokkan per project dan fase.</p>
-    <ul class="shelf">
-      {projects.map((p, i) => (
-        <li class="book" style={`--hue:${(i * 47 + 190) % 360}`}>
-          <a href={`/${p.id}/`}>
-            <strong>{p.data.judul}</strong>
-            <span>{p.data.deskripsi}</span>
-            <small>{count(p.id) === 0 ? 'Belum ada materi' : `${count(p.id)} materi`}</small>
-          </a>
-        </li>
-      ))}
-    </ul>
-  </main>
+  <section class="band" id="judul">
+    <div class="wrap">
+      <p class="eyebrow">catatan-belajar</p>
+      <h1>Catatan Belajar</h1>
+      <p class="lede">Materi yang kususun sambil belajar, dikelompokkan per project dan fase.</p>
+    </div>
+  </section>
+  <section class="band alt" id="project">
+    <div class="wrap">
+      <ul class="grid">
+        {projects.map((p) => (
+          <li class="card" data-project-id={p.id}>
+            <a href={`/${p.id}/`}>
+              <h3>{p.data.judul}</h3>
+              <span class="desc">{p.data.deskripsi}</span>
+              <small class="mono">{count(p.id) === 0 ? 'Belum ada materi' : `${count(p.id)} materi`}</small>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
 </Base>
 <style>
-  h1 { font-size: 2.1rem; margin: 1rem 0 0.25rem; }
-  .shelf { list-style: none; padding: 0; margin: 2rem 0 0; display: grid; gap: 0.75rem; }
-  .book { background: var(--surface); border: 1px solid var(--line); border-left: 10px solid hsl(var(--hue) 35% 38%); border-radius: 2px 6px 6px 2px; }
-  .book a { display: grid; gap: 0.15rem; padding: 1rem 1.1rem; color: var(--ink); text-decoration: none; }
-  .book a:hover strong { text-decoration: underline; text-underline-offset: 0.2em; }
-  .book strong { font-size: 1.2rem; }
-  .book span { color: var(--muted); }
-  .book small { font: 0.85rem var(--sans); color: var(--muted); }
+  .grid { list-style: none; padding: 0; margin: 0; display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 720px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .card a { display: grid; gap: 0.25rem; padding: 18px 20px; color: var(--ink); text-decoration: none; height: 100%; border-radius: 12px; }
+  .card { transition: border-color 0.2s; }
+  .card:hover, .card:focus-within { border-color: var(--c-blue); }
+  .card h3 { margin: 0; font-size: 22px; }
+  .desc { color: var(--mute); }
+  small { color: var(--mute); font-size: 13.5px; }
 </style>

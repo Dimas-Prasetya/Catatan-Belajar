@@ -4,11 +4,11 @@ import Base from '../layouts/Base.astro';
 const projects = (await getCollection('projects')).sort((a, b) => a.data.urutan - b.data.urutan);
 ---
 <Base title="Halaman tidak ditemukan">
-  <main class="wrap">
+  <section class="band"><div class="wrap narrow">
     <h1>Halaman tidak ditemukan</h1>
     <p>Alamat yang kamu buka tidak ada. <a href="/">Kembali ke beranda</a>, atau buka salah satu project:</p>
     <ul>
       {projects.map((p) => <li><a href={`/${p.id}/`}>{p.data.judul}</a></li>)}
     </ul>
-  </main>
+  </div></section>
 </Base>
