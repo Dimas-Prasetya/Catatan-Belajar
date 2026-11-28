@@ -28,11 +28,12 @@ test('project elektronika: Fase 0: Fondasi memuat hukum ohm, tanpa rujukan', () 
   assert.ok(hrefs(root).includes('/elektronika/fase-0/hukum-ohm-minggu-1/'));
 });
 
-test('project devops: fase 0 lalu rujukan berisi silabus', () => {
+test('project devops: rujukan lebih dulu, lalu fase 0, berisi silabus', () => {
   const root = page('devops/index.html');
   const headings = root.querySelectorAll('h2').map((h) => h.text.trim());
   assert.ok(headings.includes('Fase 0: Fondasi'));
   assert.ok(headings.includes('Rujukan'));
+  assert.ok(headings.indexOf('Rujukan') < headings.indexOf('Fase 0: Fondasi'));
   const h = hrefs(root);
   assert.ok(h.includes('/devops/fase-0/linux-jaringan-git/'));
   const rujukan = root.querySelectorAll('section').find((s) => s.querySelector('h2')?.text.trim() === 'Rujukan');
@@ -64,4 +65,18 @@ test('html materi byte-identik', () => {
   for (const m of MATERI) {
     assert.ok(readFileSync(`dist/materi/${m.file}`).equals(readFileSync(`public/materi/${m.file}`)), m.file);
   }
+});
+
+test('404.html ada dan menaut ke beranda', () => {
+  const root = page('404.html');
+  assert.match(root.text, /Halaman tidak ditemukan/);
+  assert.ok(hrefs(root).includes('/'));
+});
+
+test('daftar materi memuat label tipe', () => {
+  const eo = page('elektronika/index.html');
+  assert.ok(eo.querySelectorAll('.tipe').some((e) => e.text.trim() === 'Interaktif'));
+  const dv = page('devops/index.html');
+  const ruj = dv.querySelectorAll('section').find((s) => s.querySelector('h2')?.text.trim() === 'Rujukan');
+  assert.equal(ruj.querySelector('.tipe').text.trim(), 'Dokumen');
 });

@@ -21,26 +21,26 @@ const href = (m: (typeof tree.rujukan)[number]) => `/${project.id}/${materiSlug(
     <h1>{project.data.judul}</h1>
     <p class="lede">{project.data.deskripsi}</p>
     {empty && <p class="empty">Belum ada materi.</p>}
-    {tree.fase.map((f) => (
-      <section>
-        <h2>{f.label}</h2>
-        <ol>
-          {f.materi.map((m) => (
-            <li><a href={href(m)}>{m.data.judul}</a><span>{m.data.deskripsi}</span></li>
-          ))}
-        </ol>
-      </section>
-    ))}
     {tree.rujukan.length > 0 && (
       <section>
         <h2>Rujukan</h2>
         <ul>
           {tree.rujukan.map((m) => (
-            <li><a href={href(m)}>{m.data.judul}</a><span>{m.data.deskripsi}</span></li>
+            <li><a href={href(m)}>{m.data.judul}</a><small class="tipe">{m.data.tipe === 'html' ? 'Interaktif' : 'Dokumen'}</small><span>{m.data.deskripsi}</span></li>
           ))}
         </ul>
       </section>
     )}
+    {tree.fase.map((f) => (
+      <section>
+        <h2>{f.label}</h2>
+        <ol>
+          {f.materi.map((m) => (
+            <li><a href={href(m)}>{m.data.judul}</a><small class="tipe">{m.data.tipe === 'html' ? 'Interaktif' : 'Dokumen'}</small><span>{m.data.deskripsi}</span></li>
+          ))}
+        </ol>
+      </section>
+    ))}
   </main>
 </Base>
 <style>
@@ -51,5 +51,6 @@ const href = (m: (typeof tree.rujukan)[number]) => `/${project.id}/${materiSlug(
   ol, ul { list-style: none; padding: 0; margin: 0; }
   li { display: grid; padding: 0.7rem 0; border-bottom: 1px solid var(--line); }
   li a { font-weight: 600; }
+  .tipe { font: 0.75rem var(--sans); color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
   li span, .empty { color: var(--muted); }
 </style>

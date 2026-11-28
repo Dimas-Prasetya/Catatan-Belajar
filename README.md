@@ -24,8 +24,13 @@ Untuk e2e, pasang browser dengan `npx playwright install --with-deps chromium`. 
 
 ## Menambah materi
 
-1. Taruh berkas HTML di `public/materi/<project>/fase-<n>/<nama>.html` (untuk dokumen, tulis isinya langsung sebagai Markdown pada langkah 2).
-2. Buat `src/content/materi/<project>/fase-<n>/<nama>.md` dengan frontmatter: `judul`, `deskripsi`, `project` (id project), `fase` (nomor, wajib untuk html), `urutan`, `tipe` (`html` atau `dokumen`), `file` (wajib untuk html; path relatif terhadap `public/materi`, mis. `elektronika/fase-0/nama.html`), serta opsional `chat` (tautan chat asli) dan `tanggal`. Materi rujukan tanpa fase ditaruh langsung di folder project.
+1. Unduh artifact dari claude.ai sebagai HTML (atau minta Claude mengambilkannya).
+2. Taruh di `public/materi/<project>/fase-<n>/<nama>.html`.
+3. Tulis `src/content/materi/<project>/fase-<n>/<nama>.md` dengan frontmatter: `judul`, `deskripsi`, `project` (id project), `fase` (nomor, wajib untuk html), `urutan`, `tipe` (`html` atau `dokumen`), `file` (wajib untuk html; path relatif terhadap `public/materi`, mis. `elektronika/fase-0/nama.html`), serta opsional `chat` (tautan chat asli) dan `tanggal`. Untuk `tipe: dokumen` tidak perlu berkas HTML: isi Markdown-nya adalah badan berkas `.md` itu sendiri. Dokumen rujukan tanpa fase ditaruh langsung di folder project dan tampil di atas sebagai Rujukan.
+
+   Fase baru: tambahkan `{ nomor, nama }` ke daftar `fase` project, kalau tidak fase itu hanya berlabel "Fase N".
+
+   Peringatan: setiap materi `.md` harus berada di dalam folder project-nya, dan frontmatter `project` harus sama dengan nama folder itu.
 3. Jalankan `npm test` agar halaman dan tautannya tervalidasi.
 4. Commit dan push ke `main`; Cloudflare Pages membangun ulang otomatis.
 
