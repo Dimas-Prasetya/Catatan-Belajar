@@ -31,8 +31,8 @@ Untuk e2e, pasang browser dengan `npx playwright install --with-deps chromium`. 
    Fase baru: tambahkan `{ nomor, nama }` ke daftar `fase` project, kalau tidak fase itu hanya berlabel "Fase N".
 
    Peringatan: setiap materi `.md` harus berada di dalam folder project-nya, dan frontmatter `project` harus sama dengan nama folder itu.
-3. Jalankan `npm test` agar halaman dan tautannya tervalidasi.
-4. Commit dan push ke `main`; Cloudflare Pages membangun ulang otomatis.
+4. Jalankan `npm test` agar halaman dan tautannya tervalidasi.
+5. Commit dan push ke `main`; Cloudflare Pages membangun ulang otomatis.
 
 ## Menambah project
 
