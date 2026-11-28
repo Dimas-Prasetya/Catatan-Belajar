@@ -63,3 +63,96 @@ for (const m of MATERI) {
     expect(doc).toBe(true);
   });
 }
+
+// ---- Mode pemilik ----
+const LINUX = '/devops/fase-0/linux-jaringan-git/';
+
+test('pengunjung: tanpa kontrol pemilik, tanpa tulis localStorage', async ({ page }) => {
+  const errors = trackErrors(page);
+  for (const url of ['/', '/devops/', LINUX]) {
+    await page.goto(url);
+    await expect(page.locator('h1, header.bar').first()).toBeAttached();
+    expect(await page.locator('[data-owner]:visible').count()).toBe(0);
+  }
+  expect(await page.evaluate(() => localStorage.length)).toBe(0);
+  expect(errors).toEqual([]);
+});
+
+test('pemilik: tandai selesai → lanjutkan belajar & progres beranda', async ({ page }) => {
+  const errors = trackErrors(page);
+  await page.goto('/?mode=saya');
+  await expect(page.getByText('Lanjutkan belajar')).toBeHidden();
+  await page.goto(LINUX);
+  const btn = page.getByRole('button', { name: 'Tandai selesai' });
+  await expect(btn).toBeVisible();
+  await btn.click();
+  await expect(page.getByRole('button', { name: 'Selesai ✓' })).toHaveAttribute('aria-pressed', 'true');
+  await page.goto('/');
+  const card = page.locator('[data-lanjut]');
+  await expect(card).toBeVisible();
+  await expect(card).toContainText('Lanjutkan belajar');
+  await expect(card).toContainText('Linux');
+  await expect(card).toHaveAttribute('href', LINUX);
+  await expect(page.locator('[data-project-id="devops"] .prog')).toContainText('1/2');
+  await expect(page.locator('[data-project-id="elektronika"] .prog')).toContainText('0/1');
+  // halaman project: kotak centang, bar fase, titik timeline
+  await page.goto('/devops/');
+  await expect(page.locator('#fase-0 .prog')).toContainText('1/1');
+  await expect(page.locator('ol.roadmap li[data-fase="0"]')).toHaveClass(/done/);
+  await expect(page.locator('li[data-materi-id="devops/fase-0/linux-jaringan-git"] input[type=checkbox]')).toBeChecked();
+  await page.locator('li[data-materi-id="devops/fase-0/linux-jaringan-git"] input[type=checkbox]').uncheck();
+  await expect(page.locator('#fase-0 .prog')).toContainText('0/1');
+  await expect(page.locator('ol.roadmap li[data-fase="0"]')).not.toHaveClass(/done/);
+  // hasil cari juga punya kotak centang
+  await page.goto('/');
+  await page.fill('#q', 'linux');
+  const cb = page.locator('#search-results li[data-materi-id] input[type=checkbox]').first();
+  await expect(cb).toBeVisible();
+  await cb.check();
+  await expect(page.locator('[data-project-id="devops"] .prog', { hasText: '1/2' })).toBeAttached();
+  expect(errors).toEqual([]);
+});
+
+test('?mode=pembaca menonaktifkan mode pemilik', async ({ page }) => {
+  await page.goto('/?mode=saya');
+  await page.goto('/?mode=pembaca');
+  expect(await page.evaluate(() => localStorage.getItem('cb:owner'))).toBeNull();
+  await page.goto('/devops/');
+  expect(await page.locator('[data-owner]:visible').count()).toBe(0);
+});
+
+test('cb:done rusak: halaman tetap jalan tanpa pageerror', async ({ page }) => {
+  const errors = trackErrors(page);
+  await page.goto('/?mode=saya');
+  await page.evaluate(() => { localStorage.setItem('cb:done', '{rusak'); localStorage.setItem('cb:last', '{rusak'); });
+  for (const url of ['/', '/devops/', LINUX]) {
+    await page.goto(url);
+    await page.waitForTimeout(200);
+  }
+  await page.evaluate(() => localStorage.setItem('cb:last', '{rusak'));
+  await page.goto('/');
+  await expect(page.locator('[data-project-id="devops"] .prog')).toContainText('0/2');
+  await expect(page.locator('[data-lanjut]')).toBeHidden();
+  expect(errors).toEqual([]);
+});
+
+for (const url of ['/devops/', '/elektronika/', '/']) {
+  test(`halaman ${url} di 375px (mode pemilik) tanpa scroll horizontal`, async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto('/?mode=saya');
+    await page.goto(LINUX);
+    await page.getByRole('button', { name: 'Tandai selesai' }).click();
+    await page.goto(url);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  });
+}
+
+test('bilah atas materi 375px mode pemilik tanpa scroll horizontal', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('/?mode=saya');
+  await page.goto(LINUX);
+  await expect(page.getByRole('button', { name: /Tandai selesai|Selesai/ })).toBeVisible();
+  const w = await page.locator('header.bar').evaluate((el) => ({ sw: el.scrollWidth, cw: el.clientWidth }));
+  expect(w.sw).toBeLessThanOrEqual(w.cw);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+});

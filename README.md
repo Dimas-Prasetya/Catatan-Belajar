@@ -38,6 +38,21 @@ Untuk e2e, pasang browser dengan `npx playwright install --with-deps chromium`. 
 
 Buat `src/content/projects/<id>.md` dengan frontmatter `judul`, `deskripsi`, `urutan`, dan opsional `fase` (daftar `{ nomor, nama }`). Lalu tambahkan materinya seperti di atas. Project muncul otomatis di beranda.
 
+## Peta jalan
+
+Halaman project menampilkan peta jalan semua fase. Untuk menambah fase, tambahkan `{ nomor, nama }` ke daftar `fase` di frontmatter `src/content/projects/<id>.md`. Fase yang sudah punya materi tampil sebagai tautan ke bagiannya; fase tanpa materi tampil redup berlabel "akan datang".
+
+## Mode pemilik
+
+Progres belajar hanya untuk pemilik situs, tanpa login:
+
+- Aktifkan: buka situs dengan `?mode=saya` (mis. `https://<situs>/?mode=saya`) sekali di browser itu.
+- Nonaktifkan: buka `?mode=pembaca`.
+
+Dalam mode pemilik tampil kotak centang "Selesai" di tiap materi, tombol "Tandai selesai" di halaman materi, bar progres per project dan per fase, titik fase selesai di peta jalan, serta kartu "Lanjutkan belajar" di beranda. Pengunjung biasa tidak melihat kontrol ini dan tidak ada yang ditulis ke browser mereka.
+
+Data (`cb:owner`, `cb:done`, `cb:last`) disimpan hanya di `localStorage` browser ini: tidak disinkronkan antar perangkat atau browser, dan hilang bila data situs dihapus.
+
 ## Deploy ke Cloudflare Workers
 
 Konfigurasinya ada di `wrangler.jsonc` (menyajikan folder `dist` sebagai situs statis, dengan halaman 404 sendiri).

@@ -45,3 +45,8 @@ pre code { border: 0; padding: 0; background: none; }
 .prose pre { overflow-x: auto; padding: 1rem; background: var(--bg2); border: 1px solid var(--line); border-radius: 12px; }
 .prose img { max-width: 100%; height: auto; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition: none !important; animation: none !important; } }
+[data-owner][hidden] { display: none !important; }
+.cb { display: inline-flex; align-items: center; gap: 6px; font: 600 13px var(--mono); color: var(--mute); cursor: pointer; }
+.cb input { width: 18px; height: 18px; accent-color: var(--c-green); cursor: pointer; }
+.done-btn { font: 600 13px var(--mono); padding: 4px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; white-space: nowrap; }
+.done-btn[aria-pressed='true'] { border-color: var(--c-green); color: var(--c-green); background: color-mix(in srgb, var(--c-green) 12%, transparent); }

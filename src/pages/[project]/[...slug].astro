@@ -22,23 +22,25 @@ const Content = isHtml ? null : (await render(entry)).Content;
 ---
 {isHtml ? (
   <Base title={data.judul} description={data.deskripsi} bare>
-    <header class="bar">
+    <header class="bar" data-materi-page data-materi-id={entry.id} data-judul={data.judul} data-project={project.data.judul} data-url={`/${project.id}/${materiSlug(entry)}/`}>
       <a class="back" href={`/${project.id}/`}>← {project.data.judul}</a>
       <strong class="title">{data.judul}</strong>
       <nav>
         {data.chat && <a href={data.chat} rel="noopener">Lihat chat asli</a>}
         <a href={src}>Buka layar penuh</a>
       </nav>
+      <button type="button" class="done-btn" data-owner hidden data-done-toggle data-done-id={entry.id} aria-pressed="false">Tandai selesai</button>
     </header>
     <iframe src={src} title={data.judul}></iframe>
   </Base>
 ) : (
   <Base title={data.judul} description={data.deskripsi}>
     <section class="band" id="judul">
-      <div class="wrap narrow">
+      <div class="wrap narrow" data-materi-page data-materi-id={entry.id} data-judul={data.judul} data-project={project.data.judul} data-url={`/${project.id}/${materiSlug(entry)}/`}>
         <p class="crumb"><a href={`/${project.id}/`}>← {project.data.judul}</a></p>
         <h1>{data.judul}</h1>
         {data.chat && <p class="crumb"><a href={data.chat} rel="noopener">Lihat chat asli</a></p>}
+        <p class="crumb"><button type="button" class="done-btn" data-owner hidden data-done-toggle data-done-id={entry.id} aria-pressed="false">Tandai selesai</button></p>
       </div>
     </section>
     <section class="band alt">
@@ -54,7 +56,8 @@ const Content = isHtml ? null : (await render(entry)).Content;
   .bar a:hover { color: var(--accent); }
   .title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-family: var(--sans); font-size: 15px; font-weight: 800; }
   .back { overflow: hidden; text-overflow: ellipsis; max-width: 35%; }
-  nav { display: flex; gap: 0.9rem; }
+  nav { display: flex; gap: 0.9rem; flex-shrink: 0; }
+  .bar .done-btn { flex-shrink: 0; }
   iframe { display: block; width: 100%; height: calc(100vh - var(--bar-h)); height: calc(100dvh - var(--bar-h)); border: 0; background: #fff; }
   @media (max-width: 560px) { .title { display: none; } .bar { justify-content: space-between; } }
 </style>

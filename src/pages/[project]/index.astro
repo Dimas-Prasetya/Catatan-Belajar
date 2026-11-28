@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import { buildTree, materiSlug } from '../../lib/tree';
 import { buildRoadmap } from '../../lib/roadmap';
+import Progress from '../../components/Progress.astro';
 import Roadmap from '../../components/Roadmap.astro';
 
 export async function getStaticPaths() {
@@ -32,11 +33,15 @@ const interaktif = (m: (typeof tree.rujukan)[number]) => m.data.tipe === 'html';
     <section class="band alt" id="rujukan">
       <div class="wrap narrow">
         <h2>Rujukan</h2>
+        <Progress ids={tree.rujukan.map((m) => m.id)} label="Progres Rujukan" />
         <ul class="list">
           {tree.rujukan.map((m) => (
             <li data-materi-id={m.id}>
               <a href={href(m)}>{m.data.judul}</a>
-              <small class={`tipe chip ${interaktif(m) ? 'k-green' : 'k-purple'}`}>{interaktif(m) ? 'Interaktif' : 'Dokumen'}</small>
+              <span class="side">
+                <small class={`tipe chip ${interaktif(m) ? 'k-green' : 'k-purple'}`}>{interaktif(m) ? 'Interaktif' : 'Dokumen'}</small>
+                <label class="cb" data-owner hidden><input type="checkbox" data-done-id={m.id} aria-label={`Tandai selesai: ${m.data.judul}`} /> Selesai</label>
+              </span>
               <span class="desc">{m.data.deskripsi}</span>
             </li>
           ))}
@@ -48,11 +53,15 @@ const interaktif = (m: (typeof tree.rujukan)[number]) => m.data.tipe === 'html';
     <section class={`band${(i + (tree.rujukan.length > 0 ? 1 : 0)) % 2 === 0 ? ' alt' : ''}`} id={`fase-${f.nomor}`}>
       <div class="wrap narrow">
         <h2>{f.label}</h2>
+        <Progress ids={f.materi.map((m) => m.id)} label={`Progres ${f.label}`} />
         <ol class="list">
           {f.materi.map((m) => (
             <li data-materi-id={m.id}>
               <a href={href(m)}>{m.data.judul}</a>
-              <small class={`tipe chip ${interaktif(m) ? 'k-green' : 'k-purple'}`}>{interaktif(m) ? 'Interaktif' : 'Dokumen'}</small>
+              <span class="side">
+                <small class={`tipe chip ${interaktif(m) ? 'k-green' : 'k-purple'}`}>{interaktif(m) ? 'Interaktif' : 'Dokumen'}</small>
+                <label class="cb" data-owner hidden><input type="checkbox" data-done-id={m.id} aria-label={`Tandai selesai: ${m.data.judul}`} /> Selesai</label>
+              </span>
               <span class="desc">{m.data.deskripsi}</span>
             </li>
           ))}
@@ -67,6 +76,8 @@ const interaktif = (m: (typeof tree.rujukan)[number]) => m.data.tipe === 'html';
   .list li a { font-weight: 800; font-size: 18px; color: var(--ink); text-decoration: none; }
   .list li a:hover { color: var(--accent); text-decoration: underline; }
   .list .desc { grid-column: 1 / -1; color: var(--mute); }
+  .side { display: flex; align-items: center; gap: 12px; }
+  .list { margin-top: 12px; }
   .tipe { font-size: 13px; }
   .empty { color: var(--mute); }
 </style>

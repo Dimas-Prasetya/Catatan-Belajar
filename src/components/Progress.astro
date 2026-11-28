@@ -1,0 +1,16 @@
+---
+interface Props { ids: string[]; label?: string }
+const { ids, label = 'Progres belajar' } = Astro.props;
+---
+{ids.length > 0 && (
+  <span class="prog" data-owner hidden data-prog-ids={ids.join(',')}>
+    <span class="track" role="progressbar" aria-label={label} aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="fill"></span></span>
+    <span class="txt mono">0/{ids.length}</span>
+  </span>
+)}
+<style>
+  .prog { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
+  .track { flex: 1; height: 8px; border-radius: 999px; background: color-mix(in srgb, var(--c-green) 14%, transparent); overflow: hidden; }
+  .fill { display: block; height: 100%; width: 0; background: var(--c-green); border-radius: 999px; transition: width 0.3s; }
+  .txt { font-size: 13px; color: var(--mute); }
+</style>

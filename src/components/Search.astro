@@ -47,7 +47,19 @@ const { items } = Astro.props;
     const proj = document.createElement('span');
     proj.className = 'proj mono';
     proj.textContent = it.projectJudul;
-    li.append(a, chip, desc, proj);
+    const side = document.createElement('span');
+    side.className = 'side';
+    const label = document.createElement('label');
+    label.className = 'cb';
+    label.dataset.owner = '';
+    label.hidden = true;
+    const cb = document.createElement('input');
+    cb.type = 'checkbox';
+    cb.dataset.doneId = it.id;
+    cb.setAttribute('aria-label', `Tandai selesai: ${it.judul}`);
+    label.append(cb, ' Selesai');
+    side.append(chip, label);
+    li.append(a, side, desc, proj);
     return li;
   }
 
@@ -92,6 +104,7 @@ const { items } = Astro.props;
   .results :global(li a:hover) { color: var(--accent); text-decoration: underline; }
   .results :global(.desc) { grid-column: 1 / -1; color: var(--mute); }
   .results :global(.proj) { grid-column: 1 / -1; color: var(--mute); font-size: 13px; }
+  .results :global(.side) { display: flex; align-items: center; gap: 12px; }
   .results :global(.tipe) { font-size: 13px; }
   .empty { color: var(--mute); }
 </style>
